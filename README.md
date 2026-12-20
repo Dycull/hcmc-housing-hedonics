@@ -18,7 +18,7 @@ Dự án đã ghép **11.716 tin rao** với thông tin từ **1.930 địa đi�
 | [4. Cấu trúc project](#4-cấu-trúc-project) | [14. Schema bảng Properties](#14-schema-bảng-properties) |
 | [5. Môi trường xử lý](#5-môi-trường-xử-lý) | [15. Schema bảng Amenities](#15-schema-bảng-amenities) |
 | [6. Thứ tự làm việc với notebook](#6-thứ-tự-làm-việc-với-notebook) | [16. Quan hệ giữa Properties và Amenities](#16-quan-hệ-giữa-properties-và-amenities) |
-| [7. Thu thập tin rao từ Moso](#7-thu-thập-tin-rao-từ-moso) | [17. Ví dụ dữ liệu đầu vào và đầu ra](#17-ví-dụ-dữ-liệu-đầu-vào-và-đầu-ra) |
+| [7. API Moso và cách crawl tin rao](#7-thu-thập-tin-rao-từ-moso) | [17. Ví dụ dữ liệu đầu vào và đầu ra](#17-ví-dụ-dữ-liệu-đầu-vào-và-đầu-ra) |
 | [8. Làm sạch địa chỉ và tọa độ](#8-làm-sạch-địa-chỉ-và-tọa-độ) | [18. Nhật ký xử lý và kết quả đối chiếu](#18-nhật-ký-xử-lý-và-kết-quả-đối-chiếu) |
 | [9. Tính đơn giá và xử lý tin trùng](#9-tính-đơn-giá-và-xử-lý-tin-trùng) | [19. Lưu ý khi thu thập và sử dụng dữ liệu](#19-lưu-ý-khi-thu-thập-và-sử-dụng-dữ-liệu) |
 | [10. Thu thập tiện ích từ OpenStreetMap](#10-thu-thập-tiện-ích-từ-openstreetmap) | [20. Kết quả tiền xử lý và tổng hợp dữ liệu](#20-kết-quả-tiền-xử-lý-và-tổng-hợp-dữ-liệu) |
@@ -78,7 +78,8 @@ hcmc-housing-hedonics/
 │   ├── check_links.py                 # Đọc trạng thái tin và so giá
 │   └── demo.py                        # Xử lý hai bảng mẫu
 ├── reports/
-│   └── data_quality.md                # Báo cáo trên dữ liệu thật
+│   ├── data_quality.md                # Báo cáo trên dữ liệu thật
+│   └── spatial-join.svg               # Sơ đồ ghép theo tọa độ
 ├── tests/
 │   └── test_pipeline.py               # Các tình huống dữ liệu giả lập
 ├── .gitignore                         # Loại file riêng tư khỏi Git
@@ -116,7 +117,24 @@ Nếu đã có đủ bốn CSV, có thể vào thẳng notebook 03 theo [ví d�
 
 ## 7. Thu thập tin rao từ Moso
 
-[moso.py](src/moso.py) gửi `POST` tới `https://moso.vn/api`, dùng thao tác `find` trên `Transaction`. Hàm `tao_filter()` chọn tin bán đã công bố, còn mở, chưa xóa và loại nguồn mang nhãn `crawler`.
+### 7.1. Dự án dùng API nào?
+
+Crawler dùng **API nội bộ của website Moso** tại `POST https://moso.vn/api`. Trong [src/moso.py](src/moso.py), Python gửi điều kiện tìm tin dưới dạng JSON và nhận về danh sách tin cùng khóa để lấy trang kế tiếp. Chỉ [bước kiểm tra link](notebooks/optional_check_links.ipynb) mới đọc HTML từng trang tin.
+
+| Thành phần | Giá trị trong code | Ý nghĩa |
+| --- | --- | --- |
+| Endpoint | `https://moso.vn/api` | Địa chỉ nhận request |
+| HTTP method | `POST` | Gửi bộ lọc trong phần thân request |
+| `action` | `find` | Tìm danh sách bản ghi |
+| `modelName` | `Transaction` | Tên đối tượng Moso dùng cho truy vấn. Dữ liệu dự án là giá rao bán |
+| `filter` | Điều kiện tin và loại nhà | Giới hạn các tin cần lấy |
+| `options` | `limit`, `fields`, `refFields`, `sort`, `pageKey` | Chọn trường, sắp xếp và phân trang |
+
+Để đối chiếu với request của website, mở **DevTools → Network → Fetch/XHR**, chọn một loại nhà trên Moso rồi tìm request đến `/api`. Xem **Headers** để biết URL và phương thức, **Payload** để đọc điều kiện tìm kiếm, **Response** để xem JSON trả về. Trên cùng endpoint có thể có nhiều thao tác. Đối chiếu cả `action` và `modelName` để nhận đúng request.
+
+### 7.2. Chọn loại nhà và tạo payload
+
+[Hàm `tao_filter()`](src/moso.py#L422) nhận danh sách loại nhà từ `CATEGORY_CONFIG`. Crawler lần lượt xử lý ba nhóm.
 
 | Loại hình | Tiền tố mã | Giá trị `pTypeLvl0` | Số tin trong bảng đã lưu |
 | --- | --- | --- | ---: |
@@ -125,9 +143,106 @@ Nếu đã có đủ bốn CSV, có thể vào thẳng notebook 03 theo [ví d�
 | Nhà chung cư | `NCC` | `apartment` | 192 |
 | **Tổng** | | | **11.716** |
 
-Crawler duyệt từng loại hình, ưu tiên tin mới theo `_publishedAt` và dùng `_id` để sắp xếp khi trùng thời điểm. Mỗi trang có tối đa 30 tin. Giá trị `meta.nextPageKey` của trang hiện tại trở thành `pageKey` của lần gọi tiếp theo.
+Ví dụ dưới đây là **payload trang đầu cho nhà hẻm**, tạo bằng [`tao_payload()`](src/moso.py#L433). Payload là phần dữ liệu Python gửi cho API.
 
-Khi một trang đầy nhưng thiếu khóa phân trang, khóa bị lặp hoặc cả trang không có ID mới, code báo lỗi để tránh ghi nhầm một bộ dữ liệu chưa hoàn chỉnh.
+```json
+{
+  "action": "find",
+  "modelName": "Transaction",
+  "filter": {
+    "listingStatus": "published",
+    "pTypeLvl0": {"$in": ["detached_house", "alley"]},
+    "deleted": {"$ne": true},
+    "sourceType": {"$ne": "crawler"},
+    "status": {"$in": ["open"]},
+    "type": "sale"
+  },
+  "options": {
+    "limit": 30,
+    "refFields": ["@page"],
+    "sort": {"_publishedAt": -1, "_id": -1},
+    "fields": [
+      "_id", "code", "slug", "page",
+      "price", "pAddress", "publicAddress", "pLocation",
+      "pArea", "pLandArea", "pGrossFloorArea", "pNumberOfBedrooms",
+      "pNumberOfBathrooms", "pNumberOfFloors", "_publishedAt"
+    ]
+  }
+}
+```
+
+- `$in` nghĩa là giá trị thuộc một trong các lựa chọn. Nhóm nhà hẻm nhận cả `detached_house` và `alley`.
+- `$ne` nghĩa là khác giá trị chỉ định. Crawler bỏ tin đã đánh dấu xóa và tin mang nhãn nguồn `crawler`.
+- `listingStatus`, `status` và `type` chọn tin đã công bố, còn mở và thuộc nhóm bán.
+- `sort` ưu tiên thời điểm đăng mới nhất. Khi hai tin trùng thời điểm, `_id` quyết định thứ tự. `fields` chọn thuộc tính cần lấy. `refFields` yêu cầu thêm `@page` để lấy đường dẫn tin.
+
+**TP.HCM được lọc ở đâu?** Payload hiện tại không gửi `provinceId`. Sau khi nhận từng trang, Python kiểm tra địa chỉ, quận/huyện và tọa độ theo [mục 8](#8-làm-sạch-địa-chỉ-và-tọa-độ). Vì vậy, một trang trả về 30 tin có thể chỉ giữ được một phần.
+
+### 7.3. Gửi request bằng Python
+
+Mở [notebook 01](notebooks/01_moso.ipynb) và chạy ô thiết lập đường dẫn trước. Đoạn sau dùng chính các hàm của dự án. Mặc định chỉ in payload. Nếu được phép truy cập và cần đọc một trang, đổi `DOC_MOT_TRANG` thành `True`. Ví dụ này không ghi CSV. Giữ nguyên `RUN_CRAWL = False` ở ô cuối của notebook để tránh thu thập toàn bộ ba nhóm.
+
+```python
+import json
+from src.moso import CATEGORY_CONFIG, tao_payload, tao_session, goi_api
+
+nhom = CATEGORY_CONFIG["Nhà hẻm"]["api_types"]
+payload = tao_payload(nhom)
+print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+DOC_MOT_TRANG = False
+if DOC_MOT_TRANG:
+    with tao_session() as session:
+        data = goi_api(session, payload)
+    print("Số tin nhận được", len(data["models"]))
+    print("Có trang tiếp theo", bool((data.get("meta") or {}).get("nextPageKey")))
+```
+
+[`tao_session()`](src/moso.py#L579) tạo một `requests.Session` để dùng lại kết nối, đặt `Accept` là `application/json`, `Origin` là `https://moso.vn` và `User-Agent` của dự án. [`goi_api()`](src/moso.py#L465) gửi `session.post(URL_API, json=payload, timeout=(7, 25))`, chờ tối đa 7 giây khi kết nối và 25 giây giữa các lần nhận dữ liệu. Hàm kiểm tra trạng thái HTTP và đọc JSON bằng `resp.json()`.
+
+### 7.4. Đọc response và lấy trang kế tiếp
+
+Ví dụ **JSON giả lập đã rút gọn** bên dưới chỉ giữ một tin để minh họa hai phần quan trọng của response.
+
+```json
+{
+  "models": [
+    {
+      "_id": "demo-1",
+      "price": 6000000000,
+      "pArea": 60,
+      "pLocation": {"coordinates": [106.69, 10.77]},
+      "pAddress": {"streetNumber": "1", "streetName": "Đường Mẫu", "ward": "1", "district": "1"}
+    }
+  ],
+  "meta": {"nextPageKey": "trang-mau-2"}
+}
+```
+
+`models` chứa các tin của trang hiện tại. `meta.nextPageKey` là **cursor**, tức khóa Moso trả về để lấy tiếp từ vị trí vừa đọc. Crawler chuyển khóa này sang `options.pageKey` của request sau.
+
+| Lần gọi | Request gửi đi | Response nhận về | Crawler làm gì? |
+| --- | --- | --- | --- |
+| Trang 1 | Chưa có `pageKey` | Có `nextPageKey` | Xử lý tin, lưu khóa và nghỉ 0,4 giây |
+| Trang 2 | `pageKey` bằng khóa của trang 1 | Ít hơn 30 tin, không còn khóa | Xử lý các tin cuối rồi kết thúc nhóm |
+| Nhóm nhà tiếp theo | Bắt đầu lại không có khóa | Danh sách thuộc nhóm mới | Lặp lại quy trình |
+
+[`scrape_category_api()`](src/moso.py#L507) cũng kết thúc nhóm khi `models` rỗng. Nếu trang đủ 30 tin nhưng thiếu khóa, khóa lặp hoặc trang không có ID mới, code báo lỗi và đánh dấu phiên chưa hoàn tất. [Mục 19](#19-lưu-ý-khi-thu-thập-và-sử-dụng-dữ-liệu) giải thích cách xử lý rate limit.
+
+### 7.5. Từ một tin JSON đến hai bảng CSV
+
+| Trường trong JSON | Xử lý trong Python | Kết quả với tin mẫu |
+| --- | --- | --- |
+| `_id` | Dùng phát hiện tin trùng | `Ma_goc = demo-1` |
+| `pLocation.coordinates` | Đảo từ kinh độ, vĩ độ sang vĩ độ, kinh độ | `Vi_do = 10.77`, `Kinh_do = 106.69` |
+| `price` | Chia cho 1.000.000 | `Tong_gia (trieu) = 6000` |
+| `pArea` | Lấy diện tích theo m² | `Diện tích = 60` |
+| `price` và diện tích | Chia 6.000 triệu đồng cho 60 m² | `Tien_m2 (trieu/m2) = 100` |
+
+Crawler ghi các trường nguồn đã chọn theo từng trang vào JSONL. Sau khi lọc và xử lý trùng, [`crawl()`](src/moso.py#L615) chỉ xuất hai CSV nếu cả ba nhóm hoàn tất và còn tin hợp lệ. Bản `BĐS_HCM_CoMa.csv` giữ 14 cột để truy vết. Bản `BĐS_HCM.csv` bỏ `Link`, `Ma_moso` và `Ma_goc`, còn 11 cột cho bước OSM.
+
+> [!NOTE]
+> Đây là cách phiên bản code trong repo sử dụng API nội bộ. Moso có thể thay đổi cấu trúc request hoặc response. Ví dụ hai trang trong notebook dùng dữ liệu giả lập, chạy được khi không có mạng.
 
 ## 8. Làm sạch địa chỉ và tọa độ
 
@@ -309,17 +424,11 @@ Mỗi dòng trong `osm_amenities_hcm.csv` biểu diễn một đối tượng b�
 
 Bảng tiện ích được xây dựng độc lập với tin rao. **Không có khóa `Ma_BDS` trong Amenities.** Một trường học có thể nằm trong 500 m của nhiều nhà, và một nhà có thể gần nhiều trường. Pipeline tính kết quả theo tọa độ rồi thêm các cột tổng hợp vào từng tin.
 
-```mermaid
-flowchart TD
-    A["Properties · 11.716 tin"] --> C["Tọa độ từng nhà"]
-    B["Amenities · 1.930 POI"] --> D["Một BallTree cho mỗi nhóm"]
-    C --> E["Truy vấn theo Haversine"]
-    D --> E
-    E --> F["Khoảng cách nhỏ nhất · 4 cột"]
-    E --> G["Số POI trong 500 m · 4 cột"]
-    F --> H["Final · 1 dòng mỗi tin"]
-    G --> H
-```
+[![Hai nguồn dữ liệu được ghép theo tọa độ bằng BallTree và Haversine. Bốn khoảng cách và bốn số đếm bổ sung vào 11 cột gốc.](reports/spatial-join.svg)](reports/spatial-join.svg)
+
+[Mở sơ đồ ở kích thước đầy đủ](reports/spatial-join.svg) · [Xem hàm tính trong spatial.py](src/spatial.py#L141)
+
+**Cách đọc sơ đồ** — Dữ liệu 11.716 tin rao và 1.930 điểm tiện ích đi vào hai nhánh. Mỗi tin nhận thêm 4 cột khoảng cách gần nhất và 4 cột đếm trong 500 m. Bảng Final giữ một dòng cho mỗi tin, gồm 11 cột ban đầu và 8 cột mới.
 
 1. Chuyển vĩ độ và kinh độ từ độ sang radian. Dựng một cây tìm kiếm cho từng nhóm tiện ích.
 2. Dùng `query(k=1)` tìm điểm gần nhất. Nhân khoảng cách góc với 6.371.000 m rồi làm tròn đến 0,1 m.
