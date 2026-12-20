@@ -1,47 +1,36 @@
-# Dữ liệu và cách chạy
+# Dữ liệu nhà ở và tiện ích
 
-## Chạy thử với dữ liệu tự tạo
+## Dữ liệu trong repo
 
-[properties.csv](sample/properties.csv) có bốn tin giả lập. [amenities.csv](sample/amenities.csv) có năm POI giả lập. Mã, địa chỉ, tọa độ, tên và giá chỉ dùng để kiểm thử. Từ thư mục gốc chạy `python -m src.demo`.
+| File mẫu | Nội dung | Dùng ở đâu? |
+| --- | --- | --- |
+| [properties.csv](sample/properties.csv) | 4 tin giả lập, 11 cột | [Notebook 02](../notebooks/02_spatial.ipynb) và [notebook 03](../notebooks/03_audit.ipynb) |
+| [amenities.csv](sample/amenities.csv) | 5 địa điểm giả lập, 5 cột | [Notebook 02](../notebooks/02_spatial.ipynb) |
 
-## Khi đã có dữ liệu trên máy
+Giữ nguyên cấu hình mặc định trong notebook để xem kết quả trên dữ liệu mẫu. Hai căn hộ cùng tọa độ trong ví dụ giúp minh họa cách bảo toàn các căn khác nhau trong cùng tòa nhà.
 
-Truyền đường dẫn tới thư mục chứa ba thư mục con dưới đây. Bốn file phải thuộc cùng một phiên dữ liệu.
+## Bốn CSV trên máy
 
-| Đường dẫn tính từ thư mục dữ liệu | Vai trò | Số cột trong snapshot |
+| Đường dẫn tương đối từ thư mục dữ liệu | Vai trò | Kích thước đã đối chiếu |
 | --- | --- | ---: |
-| `properties/BĐS_HCM_CoMa.csv` | Tra cứu mã gốc và kiểm tra link | 14 |
-| `properties/BĐS_HCM.csv` | Bảng gọn đầu vào của BallTree | 11 |
-| `amenities/osm_amenities_hcm.csv` | Cache dùng chung cho các tin | 8 |
-| `Final/BĐS_HCM_Final.csv` | Bảng đã bổ sung feature để đối chiếu | 19 |
+| `properties/BĐS_HCM_CoMa.csv` | Tra cứu mã tin và link | 11.716 × 14 |
+| `properties/BĐS_HCM.csv` | Đặc điểm nhà và tọa độ | 11.716 × 11 |
+| `amenities/osm_amenities_hcm.csv` | Cache tiện ích OSM | 1.930 × 8 |
+| `Final/BĐS_HCM_Final.csv` | Bảng đã thêm 8 đặc trưng không gian | 11.716 × 19 |
 
-Từ thư mục gốc repo, nếu dữ liệu nằm ở `data/` bên trong repo, chạy lệnh sau.
+## Mở đúng thư mục trong notebook
 
-```bash
-python -m src.audit --data-dir data
-```
+Biến `ROOT` trỏ tới thư mục gốc của repo. Đặt biến `DATA` ở ô code đầu tiên theo nơi lưu bốn CSV trên máy.
 
-Nếu thư mục repo nằm cạnh thư mục dữ liệu ban đầu, dùng `python -m src.audit --data-dir ../data`. Trong notebook, đổi `DATA` thành `ROOT.parent / "data"` ở cell đầu để dùng cùng đường dẫn. Không cần chép CSV vào repo.
+| Vị trí thực tế | Dòng cần dùng |
+| --- | --- |
+| `data/` nằm cạnh `hcmc-housing-hedonics/` như trên máy phát triển | `DATA = ROOT.parent / "data"` |
+| `data/` nằm bên trong repo và đã có đủ bốn CSV thật | `DATA = ROOT / "data"` |
 
-Để lấy mẫu nghiên cứu vào một DataFrame, dùng cùng hàm với lệnh trên.
+Mở [notebook 03](../notebooks/03_audit.ipynb), chọn đường dẫn phù hợp rồi đặt `RUN_LOCAL = True` ở ô cuối. Chạy các ô từ trên xuống. Hàm `audit(DATA)` đối chiếu từng bảng và trả về `study` trong bộ nhớ. Bộ dữ liệu hiện tại cho ra 11.510 dòng và 19 cột. Nếu thiếu cache, sai schema hoặc kết quả không khớp, hàm báo lỗi để kiểm tra lại đầu vào.
 
-```python
-from src.audit import audit
+Để tính riêng đặc trưng khi đã có bảng gọn và cache, dùng [notebook 02](../notebooks/02_spatial.ipynb) với `RUN_LOCAL = True`, `ALLOW_OVERPASS = False` và `SAVE_FINAL = False`. Cách này giữ nguyên file đã lưu.
 
-study = audit("../data")
-print(study.shape)
-```
+Địa chỉ, vị trí, mã tin, link thật và dữ liệu trả về từ API được giữ trên máy. Chỉ dùng dữ liệu giả lập trong thư mục `sample/`.
 
-Audit đọc lại các bảng, kiểm tra ID, đối chiếu đơn giá, thứ tự dòng và giá trị từng cột. Hàm dừng nếu thiếu cache hoặc có sai lệch. Khi mọi kiểm tra đều đạt, hàm trả về các tin thuộc phạm vi nghiên cứu trong RAM.
-
-## Khi cần tạo snapshot mới
-
-1. Trong [01_moso.ipynb](../notebooks/01_moso.ipynb), chọn thư mục dữ liệu dành cho phiên mới. Chỉ bật `RUN_CRAWL` khi có quyền thu thập. Crawler lấy 30 tin mỗi trang, dùng `nextPageKey`, đợi 0,4 giây giữa các trang và xử lý `Retry-After`. Phiên chưa hoàn tất chỉ giữ dữ liệu trung gian và báo cáo.
-2. Trong [02_spatial.ipynb](../notebooks/02_spatial.ipynb), đặt cùng thư mục dữ liệu. Ưu tiên cache sẵn có. Bật `RUN_LOCAL` để tính trong RAM. Nếu chưa có cache và được phép tải, bật thêm `ALLOW_OVERPASS`. Để ghi Final mới, bật `SAVE_FINAL`. Hàm dừng khi file đích đã tồn tại.
-3. Chạy [03_audit.ipynb](../notebooks/03_audit.ipynb) với `RUN_LOCAL = True` hoặc dùng CLI bên trên. Kết quả thay đổi theo nguồn và thời điểm thu thập.
-
-Bước [check link](../notebooks/optional_check_links.ipynb) lấy mẫu 10 tin và hai request hiệu chuẩn khi có link cần kiểm tra. Tiến độ chỉ áp dụng với đúng nội dung bảng đầu vào. Khi kiểm tra toàn bộ, bước này ghi riêng `BĐS_HCM_DaLoc.csv`. Bước 02 vẫn đọc bảng gọn.
-
-## Quy tắc lưu trữ
-
-File có mã, link, địa chỉ, tọa độ, cache, JSONL, báo cáo từng phiên và kết quả kiểm tra link chỉ lưu local. Không ghi trường chủ nhà vào bảng phân tích. Không thay hai bảng mẫu bằng dữ liệu thật. Xóa output notebook có dữ liệu thật trước khi commit và kiểm tra `git diff --cached`.
+[Schema Properties](../README.md#14-schema-bảng-properties) · [Schema Amenities](../README.md#15-schema-bảng-amenities) · [Kết quả xử lý](../README.md#20-kết-quả-tiền-xử-lý-và-tổng-hợp-dữ-liệu)

@@ -50,7 +50,7 @@ def audit(data_dir):
     poi = pd.read_csv(root / "amenities" / FILE_TIEN_ICH, encoding="utf-8-sig")
     expected = [col for col in COMMON_COLUMNS if col != "Ngay_dang"]
     if list(coded) != expected or list(plain) != expected[:-3] or list(saved) != [*plain, *FEATURES]:
-        raise ValueError("Sai schema hoặc thứ tự cột. Đối chiếu docs/data_dictionary.md.")
+        raise ValueError("Sai schema hoặc thứ tự cột. Đối chiếu các mục 14–16 trong README.md.")
     if coded.empty or not coded[TYPE].isin(CATEGORY_CONFIG).all():
         raise ValueError("Bảng trống hoặc có loại hình ngoài danh mục.")
     for key in ["Ma_BDS", "Ma_goc", "Link"]:
