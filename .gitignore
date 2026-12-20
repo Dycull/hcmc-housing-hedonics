@@ -1,0 +1,33 @@
+# Environments, IDEs and caches
+.DS_Store
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.env*
+*.pem
+*.key
+*.log
+*Payload*Header*
+postgres*/
+# Only allow the two hand-written, synthetic CSVs under data.
+*.csv
+*.csv.tmp
+*.jsonl
+*.parquet
+*.xlsx
+*.sqlite*
+*.sql
+*.zip
+summary_moso_*.json
+/data/*
+!/data/README.md
+!/data/sample/
+/data/sample/*
+!/data/sample/properties.csv
+!/data/sample/amenities.csv

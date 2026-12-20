@@ -1,0 +1,5 @@
+Ma_BDS,Dia_chi,Vi_do,Kinh_do,Tong_gia (trieu),Tien_m2 (trieu/m2),Loại hình,Số phòng ngủ,Số phòng tắm,Số tầng,Diện tích
+NMT_0001,"1 Đường Mẫu A, Phường 1, Quận 1, Thành phố Hồ Chí Minh",10.7700,106.6900,15000,250,Nhà mặt tiền,3,2,3,60
+NH_0001,"2 Đường Mẫu B, Phường 2, Quận 3, Thành phố Hồ Chí Minh",10.7800,106.6800,4800,120,Nhà hẻm,2,,2,40
+NCC_0001,"Tòa Mẫu C, Phường 3, Quận 4, Thành phố Hồ Chí Minh",10.7600,106.7000,4200,60,Nhà chung cư,2,1,1,70
+NCC_0002,"Tòa Mẫu C, Phường 3, Quận 4, Thành phố Hồ Chí Minh",10.7600,106.7000,5100,60,Nhà chung cư,3,2,1,85
