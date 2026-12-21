@@ -79,6 +79,7 @@ hcmc-housing-hedonics/
 │   └── demo.py                        # Xử lý hai bảng mẫu
 ├── reports/
 │   ├── data_quality.md                # Báo cáo trên dữ liệu thật
+│   ├── property-amenity-erd.svg       # Quan hệ giữa tin và tiện ích
 │   └── spatial-join.svg               # Sơ đồ ghép theo tọa độ
 ├── tests/
 │   └── test_pipeline.py               # Các tình huống dữ liệu giả lập
@@ -422,13 +423,40 @@ Mỗi dòng trong `osm_amenities_hcm.csv` biểu diễn một đối tượng b�
 
 ## 16. Quan hệ giữa Properties và Amenities
 
-Bảng tiện ích được xây dựng độc lập với tin rao. **Không có khóa `Ma_BDS` trong Amenities.** Một trường học có thể nằm trong 500 m của nhiều nhà, và một nhà có thể gần nhiều trường. Pipeline tính kết quả theo tọa độ rồi thêm các cột tổng hợp vào từng tin.
+Trong bán kính 500 m, **Properties và Amenities có quan hệ nhiều–nhiều (N–N)**. Một tin có thể gần nhiều tiện ích. Một tiện ích cũng có thể phục vụ nhiều vị trí nhà ở. Hai bảng được đối chiếu bằng tọa độ, vì bảng OSM không chứa `Ma_BDS`.
 
-[![Hai nguồn dữ liệu được ghép theo tọa độ bằng BallTree và Haversine. Bốn khoảng cách và bốn số đếm bổ sung vào 11 cột gốc.](reports/spatial-join.svg)](reports/spatial-join.svg)
+[![Sơ đồ quan hệ giữa hai bảng qua các cặp tin và tiện ích trong 500 m](reports/property-amenity-erd.svg)](reports/property-amenity-erd.svg)
 
-[Mở sơ đồ ở kích thước đầy đủ](reports/spatial-join.svg) · [Xem hàm tính trong spatial.py](src/spatial.py#L141)
+[Mở sơ đồ quan hệ ở kích thước đầy đủ](reports/property-amenity-erd.svg)
 
-**Cách đọc sơ đồ** — Dữ liệu 11.716 tin rao và 1.930 điểm tiện ích đi vào hai nhánh. Mỗi tin nhận thêm 4 cột khoảng cách gần nhất và 4 cột đếm trong 500 m. Bảng Final giữ một dòng cho mỗi tin, gồm 11 cột ban đầu và 8 cột mới.
+### 16.1. Cách đọc khóa và quan hệ
+
+- **Properties → bảng liên kết (1–N).** Một `Ma_BDS` có thể xuất hiện trong 0 hoặc nhiều cặp, mỗi cặp ứng với một địa điểm trong 500 m.
+- **Amenities → bảng liên kết (1–N).** Một `OSM_ID` có thể xuất hiện trong 0 hoặc nhiều cặp, mỗi cặp ứng với một tin gần địa điểm đó.
+- **PK** là khóa chính. **FK** là khóa ngoại tham chiếu về bảng nguồn. Hai cột `Ma_BDS` và `OSM_ID` cùng tạo khóa chính ghép của bảng liên kết trong phiên này.
+
+> [!NOTE]
+> Sơ đồ chỉ hiển thị một số cột. `PROPERTY_AMENITY_500M` là bảng minh họa quan hệ logic, chưa được lưu thành CSV hay bảng SQL. Hai mã nguồn tương ứng là duy nhất trong từng bảng của phiên đã kiểm tra. Khi mở rộng dữ liệu OSM, cần phân biệt loại đối tượng (node, way, relation) cùng ID để tránh trùng mã giữa các loại.
+
+### 16.2. Ví dụ từ hai CSV mẫu
+
+| Ma_BDS | OSM_ID | Tên tiện ích | Khoảng cách (m) |
+| --- | ---: | --- | ---: |
+| NMT_0001 | 1 | Trường mẫu A | 111,2 |
+| NMT_0001 | 2 | Trường mẫu B | 333,6 |
+| NH_0001 | 5 | Công viên mẫu | 0,0 |
+| NCC_0001 | 4 | Siêu thị mẫu | 109,2 |
+| NCC_0002 | 4 | Siêu thị mẫu | 109,2 |
+
+Đọc theo cột đầu, tin `NMT_0001` gần hai trường. Đọc theo cột thứ hai, siêu thị có `OSM_ID = 4` gần cả hai căn hộ. Đây là hai chiều của quan hệ nhiều–nhiều. Nếu lưu một dòng cho mỗi cặp thì quan hệ từ tin rao đến các dòng chi tiết là **1–N**.
+
+Trên **11.716 tin** và **1.930 POI** thật, truy vấn trong 500 m cho ra **80.672 cặp**. Có 10.184 tin gần ít nhất hai POI và 1.580 POI gần ít nhất hai tin. Cả 791 tin không có POI trong bán kính vẫn được giữ trong Final.
+
+### 16.3. Từ nhiều cặp về một dòng cho mỗi tin
+
+[Hàm tính trong spatial.py](src/spatial.py#L141) tổng hợp trực tiếp bằng BallTree. Final giữ 11.716 dòng, mỗi dòng có 11 cột nhà ở và 8 cột tiện ích. [Xem sơ đồ xử lý](reports/spatial-join.svg).
+
+**Bán kính 500 m chỉ dùng để đếm.** Khoảng cách gần nhất được tìm trên toàn bộ nhóm tiện ích trong cache. Ví dụ, trường gần nhất cách 1.341,3 m thì số trường trong 500 m bằng 0, nhưng khoảng cách vẫn là 1.341,3 m.
 
 1. Chuyển vĩ độ và kinh độ từ độ sang radian. Dựng một cây tìm kiếm cho từng nhóm tiện ích.
 2. Dùng `query(k=1)` tìm điểm gần nhất. Nhân khoảng cách góc với 6.371.000 m rồi làm tròn đến 0,1 m.

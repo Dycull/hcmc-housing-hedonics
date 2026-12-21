@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="645" viewBox="0 0 840 645" role="img" aria-labelledby="title desc">
+<title id="title">Quan hệ nhiều–nhiều trong bán kính 500 m</title>
+<desc id="desc">Mỗi cặp gồm một tin và một tiện ích. Mỗi bên có thể tham gia từ không đến nhiều cặp. Bảng liên kết chỉ minh họa quan hệ logic trong một phiên.</desc>
+<rect width="840" height="645" rx="16" fill="#0e1722"/>
+<g font-family="Arial, sans-serif" font-size="19" fill="#ebf2fb">
+<g transform="translate(20 22)"><rect width="384" height="244" rx="9" stroke="#93c5fd" fill="#182533"/><text x="192.0" y="34" font-size="21" fill="#93c5fd" font-weight="bold" text-anchor="middle">PROPERTIES</text>
+<path d="M88 54V244M299 54V244" stroke="#46576a"/>
+<path d="M0 54H384" stroke="#46576a"/><text x="13" y="80" fill="#b9cadd">str</text><text x="102" y="80">Ma_BDS</text><text x="341" y="79" text-anchor="middle" font-size="16" font-weight="bold" fill="#93c5fd">PK</text>
+<path d="M0 92H384" stroke="#46576a"/><text x="13" y="118" fill="#b9cadd">str</text><text x="102" y="118">Loại hình</text><text x="341" y="117" text-anchor="middle" font-size="16" font-weight="bold" fill="#93c5fd"></text>
+<path d="M0 130H384" stroke="#46576a"/><text x="13" y="156" fill="#b9cadd">float</text><text x="102" y="156">Diện tích</text><text x="341" y="155" text-anchor="middle" font-size="16" font-weight="bold" fill="#93c5fd"></text>
+<path d="M0 168H384" stroke="#46576a"/><text x="13" y="194" fill="#b9cadd">float</text><text x="102" y="194">Vi_do</text><text x="341" y="193" text-anchor="middle" font-size="16" font-weight="bold" fill="#93c5fd"></text>
+<path d="M0 206H384" stroke="#46576a"/><text x="13" y="232" fill="#b9cadd">float</text><text x="102" y="232">Kinh_do</text><text x="341" y="231" text-anchor="middle" font-size="16" font-weight="bold" fill="#93c5fd"></text>
+</g>
+<g transform="translate(436 22)"><rect width="384" height="244" rx="9" stroke="#70e3c9" fill="#182533"/><text x="192.0" y="34" font-size="21" fill="#70e3c9" font-weight="bold" text-anchor="middle">AMENITIES</text>
+<path d="M88 54V244M299 54V244" stroke="#46576a"/>
+<path d="M0 54H384" stroke="#46576a"/><text x="13" y="80" fill="#b9cadd">int</text><text x="102" y="80">OSM_ID</text><text x="341" y="79" text-anchor="middle" font-size="16" font-weight="bold" fill="#70e3c9">PK</text>
+<path d="M0 92H384" stroke="#46576a"/><text x="13" y="118" fill="#b9cadd">str</text><text x="102" y="118">Loai</text><text x="341" y="117" text-anchor="middle" font-size="16" font-weight="bold" fill="#70e3c9"></text>
+<path d="M0 130H384" stroke="#46576a"/><text x="13" y="156" fill="#b9cadd">str</text><text x="102" y="156">Ten</text><text x="341" y="155" text-anchor="middle" font-size="16" font-weight="bold" fill="#70e3c9"></text>
+<path d="M0 168H384" stroke="#46576a"/><text x="13" y="194" fill="#b9cadd">float</text><text x="102" y="194">Vi_do</text><text x="341" y="193" text-anchor="middle" font-size="16" font-weight="bold" fill="#70e3c9"></text>
+<path d="M0 206H384" stroke="#46576a"/><text x="13" y="232" fill="#b9cadd">float</text><text x="102" y="232">Kinh_do</text><text x="341" y="231" text-anchor="middle" font-size="16" font-weight="bold" fill="#70e3c9"></text>
+</g>
+<g transform="translate(212 266)">
+<path d="M0 0V124M-12 13H12M-12 20H12M-14 124L0 103L14 124" fill="none" stroke="#afc5da" stroke-width="2"/>
+<circle cy="91" r="7" stroke="#afc5da" stroke-width="2" fill="#0e1722"/>
+<text x="18" y="24">1</text><text x="18" y="98">0..N</text></g>
+<g transform="translate(628 266)">
+<path d="M0 0V124M-12 13H12M-12 20H12M-14 124L0 103L14 124" fill="none" stroke="#afc5da" stroke-width="2"/>
+<circle cy="91" r="7" stroke="#afc5da" stroke-width="2" fill="#0e1722"/>
+<text x="18" y="24">1</text><text x="18" y="98">0..N</text></g>
+<text x="420" y="321" text-anchor="middle" fill="#ffce87" font-weight="bold">Khoảng cách ≤ 500 m</text>
+<g transform="translate(152 390)"><rect width="536" height="168" rx="9" stroke="#ffce87" fill="#182533"/><text x="268.0" y="34" font-size="21" fill="#ffce87" font-weight="bold" text-anchor="middle">PROPERTY_AMENITY_500M</text>
+<path d="M88 54V168M451 54V168" stroke="#46576a"/>
+<path d="M0 54H536" stroke="#46576a"/><text x="13" y="80" fill="#b9cadd">str</text><text x="102" y="80">Ma_BDS</text><text x="493" y="79" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffce87">PK, FK</text>
+<path d="M0 92H536" stroke="#46576a"/><text x="13" y="118" fill="#b9cadd">int</text><text x="102" y="118">OSM_ID</text><text x="493" y="117" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffce87">PK, FK</text>
+<path d="M0 130H536" stroke="#46576a"/><text x="13" y="156" fill="#b9cadd">float</text><text x="102" y="156">Khoang_cach_m</text><text x="493" y="155" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffce87"></text>
+</g>
+<text x="420" y="605" text-anchor="middle" fill="#ccd8e8">Bảng liên kết minh họa · 1 dòng cho mỗi cặp tin và tiện ích</text>
+</g></svg>
