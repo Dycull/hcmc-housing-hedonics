@@ -16,7 +16,7 @@ Dự án đã ghép **11.716 tin rao** với thông tin từ **1.930 địa đi�
 | [2. Tiến độ dự án](#2-tiến-độ-dự-án) | [12. Ví dụ trên notebook](#12-ví-dụ-trên-notebook) |
 | [3. Phạm vi và nguồn dữ liệu](#3-phạm-vi-và-nguồn-dữ-liệu) | [13. Cấu trúc thư mục dữ liệu đầu ra](#13-cấu-trúc-thư-mục-dữ-liệu-đầu-ra) |
 | [4. Cấu trúc project](#4-cấu-trúc-project) | [14. Schema bảng Properties](#14-schema-bảng-properties) |
-| [5. Môi trường xử lý](#5-môi-trường-xử-lý) | [15. Schema bảng Amenities](#15-schema-bảng-amenities) |
+| [5. Môi trường xử lý](#5-môi-trường-xử-lý) | [15. Schema bảng Amenities](#15-schema-bảng-amenities) · [15.1. Schema tổng hợp Final](#151-schema-tổng-hợp-final) |
 | [6. Thứ tự làm việc với notebook](#6-thứ-tự-làm-việc-với-notebook) | [16. Quan hệ giữa Properties và Amenities](#16-quan-hệ-giữa-properties-và-amenities) |
 | [7. API Moso và cách crawl tin rao](#7-thu-thập-tin-rao-từ-moso) | [17. Ví dụ dữ liệu đầu vào và đầu ra](#17-ví-dụ-dữ-liệu-đầu-vào-và-đầu-ra) |
 | [8. Làm sạch địa chỉ và tọa độ](#8-làm-sạch-địa-chỉ-và-tọa-độ) | [18. Nhật ký xử lý và kết quả đối chiếu](#18-nhật-ký-xử-lý-và-kết-quả-đối-chiếu) |
@@ -84,7 +84,6 @@ hcmc-housing-hedonics/
 ├── tests/
 │   └── test_pipeline.py               # Các tình huống dữ liệu giả lập
 ├── .gitignore                         # Loại file riêng tư khỏi Git
-├── requirements.txt                   # Phiên bản các thư viện
 └── README.md                          # Tổng quan và kết quả dự án
 ```
 
@@ -94,7 +93,7 @@ Bốn CSV thật nằm ở thư mục dữ liệu riêng trên máy. [Mục 13](
 
 ## 5. Môi trường xử lý
 
-Dự án chạy với Python 3.13. Các phiên bản đã dùng nằm trong [requirements.txt](requirements.txt).
+Dự án dùng Python 3.13 cùng các thư viện sau.
 
 | Thư viện | Phiên bản | Công việc |
 | --- | --- | --- |
@@ -383,7 +382,7 @@ Project_BĐS/
 
 ## 14. Schema bảng Properties
 
-Mỗi dòng là một tin đã qua chuẩn hóa. Bảng dưới ghi kiểu dữ liệu pandas đọc được và số ô trống trong **11.716 dòng** của `BĐS_HCM_CoMa.csv`. Bản gọn `BĐS_HCM.csv` giữ 11 cột đầu theo cùng thứ tự.
+Bảng `BĐS_HCM.csv` gồm **11.716 tin và 11 cột**. Mỗi dòng là một tin rao đã chuẩn hóa. `Ma_BDS` là khóa chính trong một phiên thu thập. Bảng dưới ghi kiểu dữ liệu khi pandas đọc CSV và số ô trống của từng cột.
 
 | Tên cột | Kiểu | Ô trống | Ý nghĩa và cách tạo |
 | --- | --- | ---: | --- |
@@ -398,9 +397,6 @@ Mỗi dòng là một tin đã qua chuẩn hóa. Bảng dưới ghi kiểu dữ 
 | `Số phòng tắm` | `float64` | 5.055 | Số phòng tắm lấy từ `pNumberOfBathrooms` |
 | `Số tầng` | `float64` | 3.687 | Lấy từ `pNumberOfFloors`. Code gán 1 cho căn hộ thiếu số tầng hoặc ghi 0 |
 | `Diện tích` | `float64` | 0 | Diện tích tính bằng m² dùng làm mẫu số |
-| `Link` | `str` | 0 | Đường dẫn để kiểm tra tin trên Moso |
-| `Ma_moso` | `str` | 3.407 | Mã ngắn dùng tra cứu trên website |
-| `Ma_goc` | `str` | 0 | ID gốc từ `_id`, dùng nhận diện tin qua các lần thu thập |
 
 Ô trống ở số phòng hoặc số tầng biểu thị thiếu thông tin. Điền 0 có thể khiến mô hình hiểu nhầm rằng căn nhà không có phòng hoặc tầng đó. `Ngay_dang` được dùng khi chọn tin mới nhất rồi bỏ trước khi ghi CSV.
 
@@ -421,24 +417,68 @@ Mỗi dòng trong `osm_amenities_hcm.csv` biểu diễn một đối tượng b�
 
 **Lưu ý về schema.** Code tải OSM hiện tại ghi 5 cột đầu. Ba cột cuối có sẵn trong cache đã kiểm tra. Hàm đọc chấp nhận cả hai dạng. Khi tính khoảng cách, BallTree dùng `Loai`, `Vi_do` và `Kinh_do`.
 
+### 15.1. Schema tổng hợp Final
+
+`BĐS_HCM_Final.csv` có **11.716 dòng × 19 cột**. Mỗi `Ma_BDS` xuất hiện đúng một lần. Pipeline giữ nguyên 11 cột của [Properties](#14-schema-bảng-properties) và tính thêm 8 cột từ tọa độ nhà và [Amenities](#15-schema-bảng-amenities).
+
+Với mỗi nhóm tiện ích, `min_dist_*_m` đo khoảng cách đến điểm gần nhất trong toàn bộ dữ liệu OSM đã tải. `count_*_500m` chỉ đếm các điểm cách nhà **tối đa 500 m**. Vì vậy, một căn nhà có thể có 0 trường trong bán kính nhưng vẫn biết trường gần nhất cách bao xa.
+
+| Tên cột trong Final | Kiểu | Ô trống | Ý nghĩa |
+| --- | --- | ---: | --- |
+| `Ma_BDS` | `str` | 0 | Mã tin duy nhất trong phiên, dùng để đối chiếu với Properties |
+| `Dia_chi` | `str` | 0 | Địa chỉ đã chuẩn hóa |
+| `Vi_do` | `float64` | 0 | Vĩ độ của nhà |
+| `Kinh_do` | `float64` | 0 | Kinh độ của nhà |
+| `Tong_gia (trieu)` | `float64` | 0 | Tổng giá rao, triệu đồng |
+| `Tien_m2 (trieu/m2)` | `float64` | 0 | Đơn giá rao, triệu đồng/m² (biến mục tiêu) |
+| `Loại hình` | `str` | 0 | Nhà mặt tiền, nhà hẻm hoặc chung cư |
+| `Số phòng ngủ` | `float64` | 4.895 | Số phòng ngủ |
+| `Số phòng tắm` | `float64` | 5.055 | Số phòng tắm |
+| `Số tầng` | `float64` | 3.687 | Số tầng |
+| `Diện tích` | `float64` | 0 | Diện tích tính đơn giá, m² |
+| `min_dist_school_m` | `float64` | 0 | Khoảng cách đến trường gần nhất (m) |
+| `count_school_500m` | `int64` | 0 | Số trường trong 500 m |
+| `min_dist_hospital_m` | `float64` | 0 | Khoảng cách đến bệnh viện gần nhất (m) |
+| `count_hospital_500m` | `int64` | 0 | Số bệnh viện trong 500 m |
+| `min_dist_market_supermarket_m` | `float64` | 0 | Khoảng cách đến điểm mua sắm gần nhất (m) |
+| `count_market_supermarket_500m` | `int64` | 0 | Số chợ, siêu thị và trung tâm thương mại trong 500 m |
+| `min_dist_park_m` | `float64` | 0 | Khoảng cách đến công viên gần nhất (m) |
+| `count_park_500m` | `int64` | 0 | Số công viên trong 500 m |
+
+**Ví dụ từ [dữ liệu mẫu](#173-sau-khi-chạy-balltree)** — Tin `NMT_0001` gần hai trường, cách 111,2 m và 333,6 m. Final ghi một dòng với `min_dist_school_m = 111.2` và `count_school_500m = 2`.
+
 ## 16. Quan hệ giữa Properties và Amenities
 
-Trong bán kính 500 m, **Properties và Amenities có quan hệ nhiều–nhiều (N–N)**. Một tin có thể gần nhiều tiện ích. Một tiện ích cũng có thể phục vụ nhiều vị trí nhà ở. Hai bảng được đối chiếu bằng tọa độ, vì bảng OSM không chứa `Ma_BDS`.
+Một tin có thể gần nhiều tiện ích và một tiện ích có thể gần nhiều tin. Đây là quan hệ **nhiều–nhiều (N–N)**. Bảng Amenities không có `Ma_BDS`. Để xác định các cặp, ta dùng tọa độ của hai bên và chọn các điểm có khoảng cách Haversine **≤ 500 m**.
 
-[![Sơ đồ quan hệ giữa hai bảng qua các cặp tin và tiện ích trong 500 m](reports/property-amenity-erd.svg)](reports/property-amenity-erd.svg)
+[![Sơ đồ gồm 11 cột Properties, 8 cột Amenities và 20 cột chi tiết của mỗi cặp trong 500 m](reports/property-amenity-erd.svg)](reports/property-amenity-erd.svg)
 
-[Mở sơ đồ quan hệ ở kích thước đầy đủ](reports/property-amenity-erd.svg)
+[Mở sơ đồ ở kích thước đầy đủ](reports/property-amenity-erd.svg)
 
-### 16.1. Cách đọc khóa và quan hệ
+### 16.1. Schema chi tiết của từng cặp nhà và tiện ích
 
-- **Properties → bảng liên kết (1–N).** Một `Ma_BDS` có thể xuất hiện trong 0 hoặc nhiều cặp, mỗi cặp ứng với một địa điểm trong 500 m.
-- **Amenities → bảng liên kết (1–N).** Một `OSM_ID` có thể xuất hiện trong 0 hoặc nhiều cặp, mỗi cặp ứng với một tin gần địa điểm đó.
-- **PK** là khóa chính. **FK** là khóa ngoại tham chiếu về bảng nguồn. Hai cột `Ma_BDS` và `OSM_ID` cùng tạo khóa chính ghép của bảng liên kết trong phiên này.
+`PROPERTY_AMENITY_500M` trong sơ đồ là **bảng chi tiết minh họa**. Mỗi dòng trả lời câu hỏi “Tin nào gần tiện ích nào, cách bao nhiêu mét?”. Bảng có 20 cột khi lấy đủ thông tin từ hai nguồn.
+
+| Nguồn | Số cột | Các cột trong bảng chi tiết |
+| --- | ---: | --- |
+| Properties · định danh và vị trí | 4 | `Ma_BDS`, `Dia_chi`, `Vi_do_BDS`, `Kinh_do_BDS` |
+| Properties · giá và đặc điểm nhà | 7 | `Tong_gia (trieu)`, `Tien_m2 (trieu/m2)`, `Loại hình`, `Số phòng ngủ`, `Số phòng tắm`, `Số tầng`, `Diện tích` |
+| Amenities · địa điểm | 5 | `OSM_ID`, `Loai`, `Ten`, `Vi_do_POI`, `Kinh_do_POI` |
+| Amenities · thông tin bổ sung trong cache | 3 | `Kieu_hinh_hoc`, `Loai_OSM`, `Quan_huyen_cu` |
+| Tính từ hai cặp tọa độ | 1 | `Khoang_cach_m` (`float64`), khoảng cách theo mét trước khi làm tròn |
+
+Hậu tố `_BDS` và `_POI` phân biệt tọa độ nhà với tọa độ tiện ích trong bảng chi tiết. Tên cột trong hai CSV nguồn vẫn là `Vi_do` và `Kinh_do`.
+
+- **Khóa chính (PK)** của mỗi cặp là bộ (`Ma_BDS`, `OSM_ID`). Mỗi cặp chỉ xuất hiện một lần trong phiên đang xét.
+- **Khóa ngoại (FK)** gồm `Ma_BDS` tham chiếu Properties và `OSM_ID` tham chiếu Amenities. Mỗi tin hoặc tiện ích có thể tham gia từ 0 đến nhiều cặp.
+- **Nếu lưu trong SQL**, bảng liên kết chỉ cần hai mã và `Khoang_cach_m`. Có thể dùng `JOIN` để lấy đủ 20 cột khi cần tra cứu, tránh lưu lặp địa chỉ, giá và tên tiện ích.
 
 > [!NOTE]
-> Sơ đồ chỉ hiển thị một số cột. `PROPERTY_AMENITY_500M` là bảng minh họa quan hệ logic, chưa được lưu thành CSV hay bảng SQL. Hai mã nguồn tương ứng là duy nhất trong từng bảng của phiên đã kiểm tra. Khi mở rộng dữ liệu OSM, cần phân biệt loại đối tượng (node, way, relation) cùng ID để tránh trùng mã giữa các loại.
+> Pipeline hiện tính [Final](#151-schema-tổng-hợp-final) trực tiếp bằng BallTree. Bảng chi tiết chỉ mô tả quan hệ, chưa được ghi thành CSV hay bảng SQL. `OSM_ID` duy nhất trong cache hiện tại. Khi mở rộng nguồn OSM, cần giữ thêm loại đối tượng (`node`, `way`, `relation`) để tránh trùng ID giữa các loại.
 
 ### 16.2. Ví dụ từ hai CSV mẫu
+
+Trích bốn cột để theo dõi từng cặp trong [dữ liệu mẫu](data/sample/).
 
 | Ma_BDS | OSM_ID | Tên tiện ích | Khoảng cách (m) |
 | --- | ---: | --- | ---: |
@@ -453,6 +493,8 @@ Trong bán kính 500 m, **Properties và Amenities có quan hệ nhiều–nhi�
 Trên **11.716 tin** và **1.930 POI** thật, truy vấn trong 500 m cho ra **80.672 cặp**. Có 10.184 tin gần ít nhất hai POI và 1.580 POI gần ít nhất hai tin. Cả 791 tin không có POI trong bán kính vẫn được giữ trong Final.
 
 ### 16.3. Từ nhiều cặp về một dòng cho mỗi tin
+
+**Dùng [Final](#151-schema-tổng-hợp-final) để phân tích đơn giá.** Nếu tính trung bình giá trên bảng chi tiết, một tin gần 10 tiện ích sẽ được tính 10 lần, còn tin không gần tiện ích nào sẽ bị bỏ sót.
 
 [Hàm tính trong spatial.py](src/spatial.py#L141) tổng hợp trực tiếp bằng BallTree. Final giữ 11.716 dòng, mỗi dòng có 11 cột nhà ở và 8 cột tiện ích. [Xem sơ đồ xử lý](reports/spatial-join.svg).
 
@@ -469,7 +511,7 @@ Trên **11.716 tin** và **1.930 POI** thật, truy vấn trong 500 m cho ra **8
 | Chợ, siêu thị và trung tâm thương mại | `min_dist_market_supermarket_m` | `count_market_supermarket_500m` |
 | Công viên | `min_dist_park_m` | `count_park_500m` |
 
-`Ma_BDS` dùng để tra từ Final về bảng có mã **trong cùng phiên**. Khi đối chiếu nhiều phiên, cần dùng `Ma_goc` vì số thứ tự có thể thay đổi.
+Chỉ dùng `Ma_BDS` để đối chiếu các bảng **trong cùng phiên** vì số thứ tự có thể thay đổi giữa các lần thu thập.
 
 ## 17. Ví dụ dữ liệu đầu vào và đầu ra
 
