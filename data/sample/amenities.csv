@@ -1,6 +1,11 @@
-OSM_ID,Loai,Ten,Vi_do,Kinh_do
-1,school,Trường mẫu A,10.7710,106.6900
-2,school,Trường mẫu B,10.7730,106.6900
-3,hospital,Bệnh viện mẫu,10.7860,106.6800
-4,market_supermarket,Siêu thị mẫu,10.7600,106.7010
-5,park,Công viên mẫu,10.7800,106.6800
+OSM_ID,Loai,Ten,Vi_do,Kinh_do,Kieu_hinh_hoc,Loai_OSM,Quan_huyen_cu
+900001,school,Trường Tiểu học mẫu A,10.7710,106.6900,point,school,Quận Mẫu
+900002,school,Trường THCS mẫu B,10.7730,106.6900,polygon,school,Quận Mẫu
+900003,hospital,Bệnh viện mẫu C,10.7860,106.6800,polygon,hospital,Quận Mẫu
+900004,market_supermarket,Siêu thị mẫu D,10.7600,106.7010,point,supermarket,Quận Mẫu
+900005,park,Công viên mẫu E,10.7800,106.6800,polygon,park,Quận Mẫu
+900006,health_station,Trạm y tế mẫu F,10.7740,106.6880,point,clinic,Quận Mẫu
+900007,tourism_heritage,Bảo tàng mẫu G,10.7710,106.7020,polygon,museum,Quận Mẫu
+900008,cultural_center,Nhà văn hóa mẫu H,10.7810,106.6880,point,community_centre,Quận Mẫu
+900009,vocational_school,Trường nghề mẫu I,10.7850,106.6990,point,vocational_school,Quận Mẫu
+900010,park,Công viên mẫu K,10.6600,106.7400,polygon,park,

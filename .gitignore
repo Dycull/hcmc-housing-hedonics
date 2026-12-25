@@ -1,44 +1,41 @@
-# Environments, IDEs and caches
-.DS_Store
+# Python & Jupyter
+venv/
+.venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
-.venv/
-venv/
 .ipynb_checkpoints/
 .pytest_cache/
-.vscode/
-.idea/
+
+# Cấu hình riêng và thông tin xác thực
 .env*
 *.pem
 *.key
-*.log
+.pgpass
+pgpass.conf
+*pg_service.conf
+servers.json
+[Nn]eon*.json
 *Payload*Header*
-postgres*/
-# Only allow the two hand-written, synthetic CSVs under data.
-*.csv
-*.csv.tmp
-*.jsonl
-*.parquet
-*.xlsx
-*.sqlite*
-*.sql
-*.zip
-summary_moso_*.json
-/data/*
-!/data/README.md
-!/data/sample/
-/data/sample/*
+.DS_Store
+.vscode/
+
+# Dữ liệu riêng và bản sao PostgreSQL
+/data/properties/
+/data/amenities/
+/data/Final/
+*.[cC][sS][vV]
 !/data/sample/properties.csv
 !/data/sample/amenities.csv
-
-# Local PostgreSQL backups and pgAdmin connections
-/backups/
+*.tmp
+*.jsonl
+summary_moso_*.json
 *.dump
 *.backup
 *.sql.gz
-.pgpass
-pgpass.conf
-pg_service.conf
-Neon_bao_da.json
-servers.json
+*.sqlite*
+*.zip
+*.parquet
+*.xlsx
+backups/
+postgres*/
+*.log
