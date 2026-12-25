@@ -9,28 +9,18 @@
 
 Giữ nguyên cấu hình mặc định trong notebook để xem kết quả trên dữ liệu mẫu. Hai căn hộ cùng tọa độ trong ví dụ giúp minh họa cách bảo toàn các căn khác nhau trong cùng tòa nhà.
 
-## Bốn CSV trên máy
+## Dữ liệu vận hành ngày 25/12/2026
 
-| Đường dẫn tương đối từ thư mục dữ liệu | Vai trò | Kích thước đã đối chiếu |
-| --- | --- | ---: |
-| `properties/BĐS_HCM_CoMa.csv` | Tra cứu mã tin và link | 11.716 × 14 |
-| `properties/BĐS_HCM.csv` | Đặc điểm nhà và tọa độ | 11.716 × 11 |
-| `amenities/osm_amenities_hcm.csv` | Cache tiện ích OSM | 1.930 × 8 |
-| `Final/BĐS_HCM_Final.csv` | Bảng đã thêm 8 đặc trưng không gian | 11.716 × 19 |
+| File nội bộ | Dòng × cột | Cách sử dụng |
+| --- | ---: | --- |
+| `properties/BĐS_HCM_CoMa.csv` | 12.846 × 14 | Tra cứu mã và link trước khi lọc địa chỉ |
+| `properties/BĐS_HCM.csv` | 10.661 × 11 | Nạp vào `public.properties` |
+| `amenities/osm_amenities_hcm.csv` | 2.861 × 8 | Nguồn của `public.amenities` |
 
-## Mở đúng thư mục trong notebook
+Hai CSV chính dùng UTF-8-SIG. Tệp raw JSONL lưu dữ liệu nguồn và thời điểm đăng. Summary JSON lưu thông tin phiên chạy và mã cần bảo toàn. PostgreSQL sinh `amenity_id` và lưu khoảng cách ở bảng liên kết. Xem [từ điển dữ liệu](../README.md#schema).
 
-Biến `ROOT` trỏ tới thư mục gốc của repo. Đặt biến `DATA` ở ô code đầu tiên theo nơi lưu bốn CSV trên máy.
+## Phân biệt demo và dữ liệu vận hành
 
-| Vị trí thực tế | Dòng cần dùng |
-| --- | --- |
-| `data/` nằm cạnh `hcmc-housing-hedonics/` như trên máy phát triển | `DATA = ROOT.parent / "data"` |
-| `data/` nằm bên trong repo và đã có đủ bốn CSV thật | `DATA = ROOT / "data"` |
+Bản demo chỉ có bốn nhóm tiện ích và dùng bảng Final để đối chiếu đặc trưng trong 500 m. Giữ `RUN_LOCAL = False` khi chạy trên mẫu. Nếu muốn tái hiện [báo cáo cũ](../reports/data_quality.md), cần đúng bốn CSV cùng phiên ngày 20/12, gồm hai CSV nhà ở, cache tiện ích và Final. Không ghép Final cũ với dữ liệu đã lọc ngày 25/12.
 
-Mở [notebook 03](../notebooks/03_audit.ipynb), chọn đường dẫn phù hợp rồi đặt `RUN_LOCAL = True` ở ô cuối. Chạy các ô từ trên xuống. Hàm `audit(DATA)` đối chiếu từng bảng và trả về `study` trong bộ nhớ. Bộ dữ liệu hiện tại cho ra 11.510 dòng và 19 cột. Nếu thiếu cache, sai schema hoặc kết quả không khớp, hàm báo lỗi để kiểm tra lại đầu vào.
-
-Để tính riêng đặc trưng khi đã có bảng gọn và cache, dùng [notebook 02](../notebooks/02_spatial.ipynb) với `RUN_LOCAL = True`, `ALLOW_OVERPASS = False` và `SAVE_FINAL = False`. Cách này giữ nguyên file đã lưu.
-
-Địa chỉ, vị trí, mã tin, link thật và dữ liệu trả về từ API được giữ trên máy. Chỉ dùng dữ liệu giả lập trong thư mục `sample/`.
-
-[Schema Properties](../README.md#14-schema-bảng-properties) · [Schema Amenities](../README.md#15-schema-bảng-amenities) · [Kết quả xử lý](../README.md#20-kết-quả-tiền-xử-lý-và-tổng-hợp-dữ-liệu)
+Trong notebook, `ROOT` là thư mục gốc repo. Khi chạy với bộ cũ, chọn `DATA = ROOT / "data"` nếu dữ liệu nằm trong repo hoặc `DATA = ROOT.parent / "data"` nếu nằm cạnh repo. Giữ `ALLOW_OVERPASS = False` và `SAVE_FINAL = False` để sử dụng cache và tránh ghi kết quả ra đĩa.

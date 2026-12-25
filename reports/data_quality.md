@@ -1,4 +1,6 @@
-# Kiểm tra chất lượng dữ liệu nhà ở TP.HCM
+# Lưu trữ · Kiểm tra BallTree ngày 20/12/2026
+
+> Số liệu dưới đây thuộc phiên bản thử nghiệm bốn nhóm tiện ích. Xem [bộ dữ liệu trên Neon](../README.md#quality) để phân tích phiên bản bàn giao ngày 25/12/2026.
 
 **Đối chiếu ngày 20/12/2026** · Bốn CSV local · Tính lại bằng cache, không thu thập thêm tin.
 
@@ -49,4 +51,9 @@ Một tin có thể gần nhiều nhóm POI. Chỉ số trên phụ thuộc đ�
 
 Nếu loại mọi dòng thiếu số phòng tắm, mẫu chỉ còn 6.459 tin trước khi xét các cột khác. Cần đánh giá tỷ lệ khuyết theo loại hình và địa bàn, thử biến chỉ báo thiếu và fit bước điền khuyết trên tập train. Riêng `Ma_moso` thiếu 3.407/11.716 giá trị, nên dùng `Ma_goc` để truy vết.
 
-[Hướng dẫn kiểm tra lại trên dữ liệu local](../data/README.md) · [Công việc tiếp theo](../README.md#205-công-việc-tiếp-theo)
+[Hướng dẫn kiểm tra lại trên dữ liệu local](../data/README.md)
+
+
+## Sơ đồ của phiên bản thử nghiệm
+
+[Ghép dữ liệu trong 500 m](spatial-join.svg) · [Cấu trúc bảng chi tiết cũ](property-amenity-erd.svg)

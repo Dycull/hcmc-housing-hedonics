@@ -31,3 +31,14 @@ summary_moso_*.json
 /data/sample/*
 !/data/sample/properties.csv
 !/data/sample/amenities.csv
+
+# Local PostgreSQL backups and pgAdmin connections
+/backups/
+*.dump
+*.backup
+*.sql.gz
+.pgpass
+pgpass.conf
+pg_service.conf
+Neon_bao_da.json
+servers.json
