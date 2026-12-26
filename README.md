@@ -83,9 +83,10 @@ hcmc-housing-hedonics/
 │   ├── 03_create_views.sql
 │   └── 04_data_validation.sql
 └── data/
-    └── sample/
-        ├── properties.csv
-        └── amenities.csv
+    ├── properties/
+    │   └── BĐS_HCM.csv
+    └── amenities/
+        └── osm_amenities_hcm.csv
 ```
 
 [Notebook](notebooks/) chứa các bước xử lý bằng Python. [SQL](sql/) định nghĩa cấu trúc lưu trữ và các truy vấn kiểm tra. [Thư mục đầu ra](#outputs) mô tả riêng những file phát sinh khi chạy với nguồn thật.
@@ -128,11 +129,11 @@ Chọn kernel của môi trường vừa tạo. Mở từng notebook và chạy 
 
 | Thứ tự | Kiểm tra khi clone mới | Khi có nguồn riêng |
 | --- | --- | --- |
-| [01 · MOSO](notebooks/01_moso_extraction.ipynb) | Đọc GeoJSON giả lập và kiểm tra đơn giá. Bật `RUN_EXTENDED_TESTS` để thử thêm tình huống địa chỉ | Đọc raw và đối chiếu CoMa. Không tự tải bù khi thiếu raw |
-| [02 · OSM](notebooks/02_osm_extraction.ipynb) | Kiểm tra lề vùng, tám nhóm và bán kính của mẫu | Dùng `USE_SAMPLE = False`. Chỉ bật `ALLOW_OVERPASS` khi cần tải mới |
-| [03 · PostgreSQL](notebooks/03_postgresql_ingestion.ipynb) | Kiểm tra hai CSV, ánh xạ và thử Haversine trong bộ nhớ | Duyệt đích và chính sách ghi trước khi kết nối |
+| [01 · MOSO](notebooks/01_moso_extraction.ipynb) | Kiểm tra mã tin trong CSV. Bật `RUN_EXTENDED_TESTS` để thử thêm tình huống địa chỉ | Đọc raw và đối chiếu CoMa. Không tự tải bù khi thiếu raw |
+| [02 · OSM](notebooks/02_osm_extraction.ipynb) | Kiểm tra lề vùng, tám nhóm và bán kính của toàn bộ tiện ích | Chỉ bật `ALLOW_OVERPASS` khi cần tải mới |
+| [03 · PostgreSQL](notebooks/03_postgresql_ingestion.ipynb) | Kiểm tra hai CSV, ánh xạ và phân bố theo nhóm | Duyệt đích và chính sách ghi trước khi kết nối |
 
-**Kết quả mẫu** · 6 tin × 10 địa điểm tạo 60 tổ hợp. Có 6 cặp trong 500 m, 39 cặp trên 500 m đến 5 km và 15 cặp ngoài phạm vi. PostgreSQL chỉ lưu 45 cặp đầu.
+**Kiểm tra nhanh** · Hai CSV chứa 10.661 tin và 2.861 địa điểm. Để tái tạo 6.854.037 cặp khoảng cách, làm theo [mục 11](#postgres).
 
 ---
 
@@ -233,9 +234,9 @@ Ví dụ, trường cách nhà 218 m thuộc cả ngưỡng 500 m và 1.000 m n�
 Dùng PostgreSQL 15 trở lên để hỗ trợ `UNIQUE NULLS NOT DISTINCT`. Có thể dùng PostgreSQL trong Docker và mở Query Tool bằng pgAdmin 4. Chỉ dùng database thử nghiệm biệt lập.
 
 1. Chạy [01_create_tables.sql](sql/01_create_tables.sql) một lần trên database trống.
-2. Nạp hai CSV mẫu theo [thứ tự cột](#mapping). Bỏ qua `amenity_id` và `osm_type` khi nhập tiện ích.
+2. Nạp hai CSV đầy đủ theo [thứ tự cột](#mapping). Bỏ qua `amenity_id` và `osm_type` khi nhập tiện ích.
 3. Chạy [02_calculate_distances.sql](sql/02_calculate_distances.sql) để tạo cặp trong 5 km. Chạy lại trên cùng nguồn sẽ bỏ qua cặp có sẵn. Khi GPS đổi, phải xử lý các cặp cũ liên quan trước khi tính lại.
-4. Chạy [03_create_views.sql](sql/03_create_views.sql) rồi [04_data_validation.sql](sql/04_data_validation.sql). Với dữ liệu mẫu, kết quả Haversine đối chiếu bằng Python là 45 cặp, trong đó 6 cặp nằm trong 500 m.
+4. Chạy [03_create_views.sql](sql/03_create_views.sql) rồi [04_data_validation.sql](sql/04_data_validation.sql). Kết quả dự kiến có 6.854.037 cặp.
 
 ### Triển khai trên Neon
 
@@ -250,7 +251,7 @@ Incremental chỉ hỗ trợ đợt giảm mã đã duyệt. Notebook dùng `COP
 
 **Chế độ ghi của notebook 03**
 
-Notebook mặc định đặt `LOAD_MODE = "incremental"`, `DRY_RUN = True` và khóa cả hai quyền ghi. Chế độ mẫu luôn chặn kết nối. Dùng các biến môi trường `PGHOST`, `PGPORT`, `PGDATABASE` và `PGUSER` trong kernel cho đích local đã duyệt. Ví dụ giá trị tương ứng là `127.0.0.1`, `5433`, `bds_project` và `db_user`. Đối chiếu với `DICH_LOCAL`. Nhập mật khẩu bằng `getpass` khi được hỏi.
+Notebook mặc định đặt `LOAD_MODE = "incremental"`, `DRY_RUN = True` và khóa cả hai quyền ghi. Mặc định chỉ kiểm tra hai CSV trong bộ nhớ. Dùng các biến môi trường `PGHOST`, `PGPORT`, `PGDATABASE` và `PGUSER` trong kernel cho đích local đã duyệt. Ví dụ giá trị tương ứng là `127.0.0.1`, `5433`, `bds_project` và `db_user`. Đối chiếu với `DICH_LOCAL`. Nhập mật khẩu bằng `getpass` khi được hỏi.
 
 - **Incremental** dùng `DOT` làm mốc an toàn riêng cho đợt đã duyệt. Với nguồn riêng, bật `ALLOW_INCREMENTAL_SYNC` và giữ `DRY_RUN` để so sánh trong transaction rồi rollback. Chỉ cân nhắc ghi sau khi xác minh các mốc.
 - **Full Refresh** có thao tác `TRUNCATE` và tính lại cặp. Chế độ này yêu cầu View, dữ liệu test cũ khớp `BDS_TEST` và `OSM_TEST`, cùng khóa riêng `ALLOW_FULL_REFRESH`. Không dùng để khởi tạo database rỗng.
@@ -261,7 +262,7 @@ Notebook mặc định đặt `LOAD_MODE = "incremental"`, `DRY_RUN = True` và 
 - Dùng View để đọc dữ liệu đã JOIN. Muốn chỉnh sửa, thao tác trên bảng nguồn tương ứng sau khi thống nhất với nhóm.
 - Khi tạo bảng hoặc View dùng chung, chạy `SET ROLE project_team` (tên minh họa, cần quyền tương ứng) trước khi tạo và `RESET ROLE` sau khi hoàn tất trong cùng phiên.
 - Nếu thay đổi tọa độ, tính lại các cặp liên quan, kể cả những cặp đi vào hoặc ra khỏi bán kính 5 km. Khóa ngoại chỉ kiểm tra mã tham chiếu.
-- Giữ thông tin kết nối, mật khẩu và bản sao database ngoài Git. Thử thay đổi cấu trúc trên dữ liệu mẫu trước khi áp dụng cho bảng dùng chung.
+- Giữ thông tin kết nối, mật khẩu và bản sao database ngoài Git. Thử thay đổi cấu trúc trên bản sao cục bộ trước khi áp dụng cho bảng dùng chung.
 
 </details>
 
@@ -287,7 +288,7 @@ Mẫu còn dữ liệu ở **22 địa bàn** theo địa giới TP.HCM cũ. Khi
 
 ## 13. Cấu trúc thư mục đầu ra
 
-Hai thư mục dưới đây nằm trong `data/` khi chạy với nguồn riêng. Bản clone công khai chỉ có [CSV giả lập](data/sample/) và [hướng dẫn ánh xạ cột](#mapping).
+Repo cung cấp [10.661 tin MOSO](data/properties/BĐS_HCM.csv) và [2.861 tiện ích OSM](data/amenities/osm_amenities_hcm.csv). Raw, summary và CoMa chỉ lưu cục bộ. Xem [ánh xạ cột](#mapping).
 
 ```text
 data/
@@ -336,21 +337,21 @@ CoMa có thêm `Link`, `Ma_moso` và `Ma_goc`. Chỉ hai CSV chính đi vào Pos
 
 ## 14. Mô tả dataset Properties
 
-**Một dòng = một tin được giữ lại.** [properties.csv](data/sample/properties.csv) có 11 cột. Khi nạp vào `public.properties`, mã `Ma_BDS` trở thành khóa chính `property_id`. Ví dụ dưới đây dùng dòng đầu của CSV giả lập.
+**Một dòng = một tin được giữ lại.** [BĐS_HCM.csv](data/properties/BĐS_HCM.csv) có 11 cột. Khi nạp vào `public.properties`, mã `Ma_BDS` trở thành khóa chính `property_id`. Ví dụ dưới đây dùng tin NCC_0001 trong CSV.
 
 | Cột | PostgreSQL | Cho phép NULL | Ý nghĩa | Ví dụ |
 | --- | --- | :---: | --- | --- |
-| `property_id` | text | Không | Khóa chính, ánh xạ từ `Ma_BDS` | `NMT_900001` |
-| `dia_chi` | text | Không | Địa chỉ của tin rao | `11 Đường Mẫu A, Phường Mẫu` |
-| `vi_do` | double precision | Không | Vĩ độ theo độ thập phân | `10.7700` |
-| `kinh_do` | double precision | Không | Kinh độ theo độ thập phân | `106.6900` |
-| `tong_gia` | numeric | Không | Tổng giá rao, triệu đồng, lớn hơn 0 | `15000` |
-| `tien_m2` | numeric | Không | Đơn giá rao, triệu đồng/m², lớn hơn 0 | `250` |
-| `loai_hinh` | text | Không | Nhà hẻm, nhà mặt tiền hoặc nhà chung cư | `Nhà mặt tiền` |
-| `so_phong_ngu` | integer | Có | Số phòng ngủ | `3` |
+| `property_id` | text | Không | Khóa chính, ánh xạ từ `Ma_BDS` | `NCC_0001` |
+| `dia_chi` | text | Không | Địa chỉ của tin rao | `Chung cư The Sun Avenue, 28 Mai Chí Thọ, Phường An Phú, Thành phố Thủ Đức, Thành phố Hồ Chí Minh` |
+| `vi_do` | double precision | Không | Vĩ độ theo độ thập phân | `10.7865` |
+| `kinh_do` | double precision | Không | Kinh độ theo độ thập phân | `106.7505` |
+| `tong_gia` | numeric | Không | Tổng giá rao, triệu đồng, lớn hơn 0 | `8590` |
+| `tien_m2` | numeric | Không | Đơn giá rao, triệu đồng/m², lớn hơn 0 | `102.14` |
+| `loai_hinh` | text | Không | Nhà hẻm, nhà mặt tiền hoặc nhà chung cư | `Nhà chung cư` |
+| `so_phong_ngu` | integer | Có | Số phòng ngủ | `2` |
 | `so_phong_tam` | integer | Có | Số phòng tắm | `2` |
-| `so_tang` | integer | Có | Số tầng theo tin đăng | `3` |
-| `dien_tich` | numeric | Không | Diện tích theo tin đăng, m², lớn hơn 0 | `60` |
+| `so_tang` | integer | Có | Số tầng theo tin đăng | `1` |
+| `dien_tich` | numeric | Không | Diện tích theo tin đăng, m², lớn hơn 0 | `84.1` |
 
 **Đọc một tin.** Nhà 60 m² có giá rao 15.000 triệu đồng, tương đương 15 tỷ đồng. Đơn giá bằng 15.000 ÷ 60 = **250 triệu đồng/m²**. Nếu dự báo đơn giá, đưa cả tổng giá và diện tích vào mô hình sẽ làm lộ cách tính biến mục tiêu.
 
@@ -362,20 +363,20 @@ CoMa có thêm `Link`, `Ma_moso` và `Ma_goc`. Chỉ hai CSV chính đi vào Pos
 
 ## 15. Mô tả dataset Amenities
 
-**Một dòng = một địa điểm.** [amenities.csv](data/sample/amenities.csv) có 8 cột. Bảng `public.amenities` có 10 cột vì PostgreSQL sinh `amenity_id` và schema dự phòng `osm_type` cho loại đối tượng nguồn. Các ID nội bộ trong ví dụ giả định nạp vào bảng mới theo thứ tự file.
+**Một dòng = một địa điểm.** [osm_amenities_hcm.csv](data/amenities/osm_amenities_hcm.csv) có 8 cột. Bảng `public.amenities` có 10 cột vì PostgreSQL sinh `amenity_id` và schema dự phòng `osm_type` cho loại đối tượng nguồn. Các ID nội bộ trong ví dụ giả định nạp vào bảng mới theo thứ tự file.
 
 | Cột | PostgreSQL | Cho phép NULL | Ý nghĩa | Ví dụ |
 | --- | --- | :---: | --- | --- |
-| `amenity_id` | bigint | Không | Khóa chính do PostgreSQL sinh bằng identity | `1` |
-| `osm_id` | bigint | Không | Mã đối tượng tại nguồn OSM | `900001` |
+| `amenity_id` | bigint | Không | Khóa chính do PostgreSQL sinh bằng identity | `2389` |
+| `osm_id` | bigint | Không | Mã đối tượng tại nguồn OSM | `1215596719` |
 | `osm_type` | text | Có | Loại đối tượng OSM khi có thông tin, ví dụ node, way, relation | `NULL` |
 | `loai` | text | Không | Nhóm phân tích do dự án quy định | `school` |
-| `ten` | text | Có | Tên địa điểm | `Trường Tiểu học mẫu A` |
-| `vi_do` | double precision | Không | Vĩ độ của điểm đại diện | `10.7710` |
-| `kinh_do` | double precision | Không | Kinh độ của điểm đại diện | `106.6900` |
-| `kieu_hinh_hoc` | text | Có | Dạng hình học, ví dụ `point` | `point` |
+| `ten` | text | Có | Tên địa điểm | `Trường Tiểu học An Phú` |
+| `vi_do` | double precision | Không | Vĩ độ của điểm đại diện | `10.7860816` |
+| `kinh_do` | double precision | Không | Kinh độ của điểm đại diện | `106.7524525` |
+| `kieu_hinh_hoc` | text | Có | Dạng hình học, ví dụ `point` | `polygon` |
 | `loai_osm` | text | Có | Nhãn nguồn, ví dụ `kindergarten` | `school` |
-| `quan_huyen_cu` | text | Có | Địa bàn theo địa giới cũ nếu xác định được | `Quận Mẫu` |
+| `quan_huyen_cu` | text | Có | Địa bàn theo địa giới cũ nếu xác định được | `TP Thủ Đức` |
 
 Dùng `amenity_id` để JOIN. Ràng buộc `UNIQUE NULLS NOT DISTINCT (osm_type, osm_id)` kiểm soát trùng khóa nguồn, kể cả khi thiếu loại đối tượng. Tên giống nhau có thể thuộc các chi nhánh khác nhau.
 
@@ -455,9 +456,9 @@ erDiagram
 
 | Tên cột | Kiểu dữ liệu | Ràng buộc | Ví dụ |
 | --- | --- | --- | --- |
-| `property_id` | text | PK ghép, FK → `properties.property_id` | `NMT_900001` |
-| `amenity_id` | bigint | PK ghép, FK → `amenities.amenity_id` | `1` |
-| `khoang_cach_m` | double precision | Bắt buộc, từ 0 đến 5.000 m | `111.19` |
+| `property_id` | text | PK ghép, FK → `properties.property_id` | `NCC_0001` |
+| `amenity_id` | bigint | PK ghép, FK → `amenities.amenity_id` | `2389` |
+| `khoang_cach_m` | double precision | Bắt buộc, từ 0 đến 5.000 m | `218.29` |
 
 Khóa chính ghép **`(property_id, amenity_id)`** ngăn một cặp xuất hiện hai lần. Một mã tin lặp lại với hai mã tiện ích khác nhau là hợp lệ. Kiểu lưu trữ và ràng buộc đầy đủ nằm trong [DDL](sql/01_create_tables.sql).
 
@@ -482,20 +483,20 @@ Khóa chính ghép **`(property_id, amenity_id)`** ngăn một cặp xuất hi�
 
 ## 17. Ví dụ dữ liệu và kết quả JOIN
 
-Ví dụ dùng dữ liệu giả lập trong repo. Sau khi [nạp mẫu](#postgres), bạn có thể chạy truy vấn dưới đây để đối chiếu.
+Sau khi [nạp hai CSV](#postgres), đối chiếu tin NCC_0001 với hai trường trong phạm vi 500 m.
 
 ### 17.1. Tin rao đầu vào
 
 | Ma_BDS | Loại hình | Diện tích | Vĩ độ | Kinh độ |
 | --- | --- | ---: | ---: | ---: |
-| NMT_900001 | Nhà mặt tiền | 60 m² | 10.7700 | 106.6900 |
+| NCC_0001 | Nhà chung cư | 84,1 m² | 10.7865 | 106.7505 |
 
 ### 17.2. Hai địa điểm gần nhà
 
 | OSM_ID | Tên | Loại | Vĩ độ | Kinh độ |
 | --- | --- | --- | ---: | ---: |
-| 900001 | Trường Tiểu học mẫu A | school | 10.7710 | 106.6900 |
-| 900002 | Trường THCS mẫu B | school | 10.7730 | 106.6900 |
+| 1215596719 | Trường Tiểu học An Phú | school | 10.7860816 | 106.7524525 |
+| 256791305 | Australian International School | school | 10.7893796 | 106.7500765 |
 
 <a id="sql"></a>
 
@@ -505,7 +506,7 @@ Ví dụ dùng dữ liệu giả lập trong repo. Sau khi [nạp mẫu](#postgr
 SELECT property_id, osm_id, ten_tien_ich,
        ROUND(khoang_cach_m::numeric, 2) AS cach_nha_m
 FROM public.v_property_amenity_details
-WHERE property_id = 'NMT_900001'
+WHERE property_id = 'NCC_0001'
   AND loai_tien_ich = 'school'
   AND khoang_cach_m <= 500
 ORDER BY khoang_cach_m;
@@ -513,8 +514,8 @@ ORDER BY khoang_cach_m;
 
 | property_id | osm_id | ten_tien_ich | cach_nha_m |
 | --- | ---: | --- | ---: |
-| NMT_900001 | 900001 | Trường Tiểu học mẫu A | 111.19 |
-| NMT_900001 | 900002 | Trường THCS mẫu B | 333.58 |
+| NCC_0001 | 1215596719 | Trường Tiểu học An Phú | 218.29 |
+| NCC_0001 | 256791305 | Australian International School | 323.52 |
 
 ### 17.4. Từ hai cặp về một dòng cho mô hình
 
@@ -541,6 +542,6 @@ LIMIT 10;
 
 | property_id | tien_m2 | so_truong_500m | gan_nhat_trong_5km_m (làm tròn) |
 | --- | ---: | ---: | ---: |
-| NMT_900001 | 250 | 2 | 111.19 |
+| NCC_0001 | 102.14 | 2 | 218.29 |
 
-[↑ Mục lục](#toc) · [Xem hai CSV mẫu](data/sample/) · [Xem kết quả kiểm tra](#quality)
+[↑ Mục lục](#toc) · [Xem hai CSV](data/) · [Xem kết quả kiểm tra](#quality)

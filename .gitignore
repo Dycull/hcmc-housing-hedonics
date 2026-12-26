@@ -17,10 +17,13 @@ summary_moso_*.json
 
 # Private data & backups
 /data/*
-!/data/sample/
+!/data/properties/
+!/data/amenities/
+/data/properties/*
+/data/amenities/*
 *.[cC][sS][vV]
-!/data/sample/properties.csv
-!/data/sample/amenities.csv
+!/data/properties/BĐS_HCM.csv
+!/data/amenities/osm_amenities_hcm.csv
 *.jsonl
 *.dump
 *.backup
