@@ -10,12 +10,6 @@
 
 </div>
 
-| Tin rao | Địa điểm | Nhóm tiện ích | Cặp trong 5 km |
-| ---: | ---: | ---: | ---: |
-| **10.661** | **2.861** | **8** | **6.854.037** |
-
-> **Bản dữ liệu ngày 25/12/2026** · Nhóm đã bàn giao dữ liệu trên Neon PostgreSQL. Bạn có thể chạy thử trên hai CSV giả lập trong repo mà không cần tài khoản cloud.
-
 <a id="toc"></a>
 
 ## Mục lục
