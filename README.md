@@ -1,28 +1,28 @@
 <a id="top"></a>
 
-# Giá rao bán nhà và tiện ích đô thị tại TP.HCM
-
-**HCMC Housing Hedonics** · Python · PostgreSQL · OpenStreetMap
-
-Trong bán kính 500 m quanh căn hộ `NCC_0001` có hai trường học. Trường gần nhất cách **218,29 m**. Dự án tính những khoảng cách như vậy cho từng tin rao để nghiên cứu mối liên hệ giữa tiện ích và **đơn giá rao bán theo m²**.
-
-| [Tin rao MOSO](data/properties/BĐS_HCM.csv) | [Tiện ích OSM](data/amenities/osm_amenities_hcm.csv) | [Cặp trong 5 km](src/sql/02_calculate_distances.sql) |
-| ---: | ---: | ---: |
-| **10.661** | **2.861** | **6.854.037** |
-
-Hai CSV đã có sẵn. [Kiểm tra offline](#demo) bằng Jupyter, [dựng database](#postgres) từ hai CSV hoặc [xem kết quả truy vấn](#examples) cho căn hộ trên.
+# Phân tích mối liên hệ giữa tiện ích đô thị và giá bất động sản tại TP.HCM
 
 <a id="toc"></a>
 
 ## Mục lục
 
-| Nội dung | Các mục |
-| --- | --- |
-| Tổng quan | [1. Bài toán](#overview) · [2. Mục tiêu và lộ trình](#roadmap) · [3. Phạm vi](#scope) |
-| Chạy dự án | [4. Cấu trúc](#project) · [5. Pipeline](#pipeline) · [6. Chạy offline](#demo) |
-| Nguồn và xử lý | [7. MOSO](#moso) · [8. Overpass](#osm) · [9. Lọc tin](#cleaning) · [10. Haversine](#distance) |
-| Lưu trữ | [11. PostgreSQL và Neon](#postgres) · [12. Chất lượng](#quality) · [13. Đầu ra](#outputs) |
-| Tra cứu | [14. Properties](#properties) · [15. Amenities](#amenities) · [16. ERD và View](#erd) · [17. Ví dụ SQL](#examples) |
+1. [Bài toán](#overview)
+2. [Mục tiêu và lộ trình](#roadmap)
+3. [Phạm vi nghiên cứu](#scope)
+4. [Cấu trúc project](#project)
+5. [Kiến trúc dữ liệu](#pipeline)
+6. [Kiểm tra offline với Jupyter](#demo)
+7. [API tin rao MOSO](#moso)
+8. [Overpass API và OpenStreetMap](#osm)
+9. [Làm sạch và lọc trùng](#cleaning)
+10. [Tính khoảng cách Haversine](#distance)
+11. [Dựng PostgreSQL và bàn giao trên Neon](#postgres)
+12. [Kiểm tra chất lượng dữ liệu](#quality)
+13. [Cấu trúc thư mục đầu ra](#outputs)
+14. [Mô tả dataset Properties](#properties)
+15. [Mô tả dataset Amenities](#amenities)
+16. [Quan hệ giữa Properties và Amenities](#erd)
+17. [Ví dụ dữ liệu và kết quả JOIN](#examples)
 
 ---
 
