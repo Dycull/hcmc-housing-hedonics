@@ -5,8 +5,8 @@
 
 # Mã nguồn
 !/src/
-!/src/*.ipynb
-!/src/*.py
+!/src/code_crawl/
+!/src/code_crawl/*.ipynb
 !/src/sql/
 !/src/sql/*.sql
 /src/**/.*

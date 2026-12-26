@@ -81,9 +81,10 @@ hcmc-housing-hedonics/
 │   ├── properties/BĐS_HCM.csv
 │   └── amenities/osm_amenities_hcm.csv
 └── src/
-    ├── 01_moso_extraction.ipynb
-    ├── 02_osm_extraction.ipynb
-    ├── 03_postgresql_ingestion.ipynb
+    ├── code_crawl/
+    │   ├── 01_moso_extraction.ipynb
+    │   ├── 02_osm_extraction.ipynb
+    │   └── 03_postgresql_ingestion.ipynb
     └── sql/
         ├── 01_create_tables.sql
         ├── 02_calculate_distances.sql
@@ -91,7 +92,7 @@ hcmc-housing-hedonics/
         └── 04_data_validation.sql
 ```
 
-[`src/`](src/) chứa ba notebook Jupyter. Hai notebook đầu thu thập và làm sạch dữ liệu. Notebook thứ ba kiểm tra CSV và hỗ trợ đồng bộ PostgreSQL local. Bốn script trong [`src/sql/`](src/sql/) được đánh số theo thứ tự chạy trong pgAdmin.
+[`src/code_crawl/`](src/code_crawl/) chứa ba notebook Jupyter. Hai notebook đầu thu thập và làm sạch dữ liệu. Notebook thứ ba kiểm tra CSV và hỗ trợ đồng bộ PostgreSQL local. Bốn script trong [`src/sql/`](src/sql/) được đánh số theo thứ tự chạy trong pgAdmin.
 
 ---
 
@@ -132,13 +133,13 @@ python -m pip install pandas numpy requests "psycopg[binary]" ipykernel jupyterl
 python -m jupyterlab
 ```
 
-Trong JupyterLab hoặc VS Code, chọn kernel `.venv`. Mở từng notebook trong `src/`, chọn **Restart Kernel → Run All** và giữ cấu hình mặc định. Sau khi cài thư viện, các kiểm tra này chạy offline, không cần Docker hay tài khoản database.
+Trong JupyterLab hoặc VS Code, chọn kernel `.venv`. Mở từng notebook trong `src/code_crawl/`, chọn **Restart Kernel → Run All** và giữ cấu hình mặc định. Sau khi cài thư viện, các kiểm tra này chạy offline, không cần Docker hay tài khoản database.
 
 | Notebook | Kết quả khi chạy với dữ liệu trên GitHub |
 | --- | --- |
-| [01 · MOSO](src/01_moso_extraction.ipynb) | Đọc 10.661 dòng × 11 cột, kiểm tra mã tin duy nhất. Thông báo thiếu raw hoặc CoMa là bình thường với bản công khai. |
-| [02 · OpenStreetMap](src/02_osm_extraction.ipynb) | Đọc 2.861 địa điểm × 8 cột, kiểm tra phân nhóm và khoảng cách đến tin gần nhất. |
-| [03 · PostgreSQL](src/03_postgresql_ingestion.ipynb) | Kiểm tra kiểu dữ liệu, giá trị trống và ánh xạ cột của hai CSV trong bộ nhớ. Kết nối database mặc định bị khóa. |
+| [01 · MOSO](src/code_crawl/01_moso_extraction.ipynb) | Đọc 10.661 dòng × 11 cột, kiểm tra mã tin duy nhất. Thông báo thiếu raw hoặc CoMa là bình thường với bản công khai. |
+| [02 · OpenStreetMap](src/code_crawl/02_osm_extraction.ipynb) | Đọc 2.861 địa điểm × 8 cột, kiểm tra phân nhóm và khoảng cách đến tin gần nhất. |
+| [03 · PostgreSQL](src/code_crawl/03_postgresql_ingestion.ipynb) | Kiểm tra kiểu dữ liệu, giá trị trống và ánh xạ cột của hai CSV trong bộ nhớ. Kết nối database mặc định bị khóa. |
 
 Bật `RUN_EXTENDED_TESTS` trong notebook 01 để thử các tình huống giả lập. Muốn tái tạo bảng khoảng cách, xem [mục 11](#postgres).
 
@@ -148,7 +149,7 @@ Bật `RUN_EXTENDED_TESTS` trong notebook 01 để thử các tình huống gi�
 
 ## 7. API tin rao MOSO
 
-[Notebook 01](src/01_moso_extraction.ipynb) gửi JSON đến `POST https://moso.vn/api`. Đây là endpoint mà website sử dụng để hiển thị danh sách tin.
+[Notebook 01](src/code_crawl/01_moso_extraction.ipynb) gửi JSON đến `POST https://moso.vn/api`. Đây là endpoint mà website sử dụng để hiển thị danh sách tin.
 
 <details>
 <summary><strong>Cách xác định request trong DevTools và đọc payload</strong></summary>
@@ -185,7 +186,7 @@ Với `USE_EXISTING_RAW = True`, notebook có thể xử lý lại [bộ nguồn
 
 ## 8. Overpass API và OpenStreetMap
 
-[Notebook 02](src/02_osm_extraction.ipynb) gửi truy vấn Overpass QL qua tham số `data` đến `https://overpass-api.de/api/interpreter`. Ví dụ dưới đây minh họa riêng nhóm trường học ở một vùng nhỏ.
+[Notebook 02](src/code_crawl/02_osm_extraction.ipynb) gửi truy vấn Overpass QL qua tham số `data` đến `https://overpass-api.de/api/interpreter`. Ví dụ dưới đây minh họa riêng nhóm trường học ở một vùng nhỏ.
 
 ```text
 [out:json][timeout:25];
