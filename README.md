@@ -55,8 +55,6 @@ Dự án ghép tin rao **MOSO** với địa điểm **OpenStreetMap** bằng t�
 
 <a id="next"></a>
 
-Nhóm chưa công bố hệ số hồi quy. Chênh lệch giá quan sát giữa các khu vực chưa đủ để kết luận tiện ích làm giá nhà tăng hay giảm.
-
 ---
 
 <a id="scope"></a>
