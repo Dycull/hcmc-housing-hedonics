@@ -1,33 +1,19 @@
-# Python & macOS
-*venv/
-__pycache__/
-.ipynb_checkpoints/
-.DS_Store
+# Chỉ đưa các tệp sau lên Git
+*
+!/.gitignore
+!/README.md
 
-# Credentials
-.env*
-*.pem
-*.key
-*pgpass*
-*pg_service.conf
-servers.json
-[Nn]eon*.json
-summary_moso_*.json
-*Payload*Header*
+# Mã nguồn
+!/src/
+!/src/*.ipynb
+!/src/*.py
+!/src/sql/
+!/src/sql/*.sql
+/src/**/.*
 
-# Private data & backups
-/data/*
+# Hai CSV công khai
+!/data/
 !/data/properties/
-!/data/amenities/
-/data/properties/*
-/data/amenities/*
-*.[cC][sS][vV]
 !/data/properties/BĐS_HCM.csv
+!/data/amenities/
 !/data/amenities/osm_amenities_hcm.csv
-*.jsonl
-*.dump
-*.backup
-*.sql.gz
-backups/
-postgres*/
-*.log
