@@ -6,7 +6,7 @@
 
 **HCMC Housing Hedonics** · MOSO × OpenStreetMap
 
-[Chạy thử](#demo) · [Sơ đồ dữ liệu](#erd) · [Truy vấn mẫu](#examples) · [Báo cáo chất lượng](reports/data_quality.md)
+[Chạy thử](#demo) · [Sơ đồ dữ liệu](#erd) · [Truy vấn mẫu](#examples) · [Chất lượng dữ liệu](#quality)
 
 </div>
 
@@ -88,13 +88,10 @@ hcmc-housing-hedonics/
 │   ├── 02_calculate_distances.sql
 │   ├── 03_create_views.sql
 │   └── 04_data_validation.sql
-├── data/
-│   ├── README.md
-│   └── sample/
-│       ├── properties.csv
-│       └── amenities.csv
-└── reports/
-    └── data_quality.md
+└── data/
+    └── sample/
+        ├── properties.csv
+        └── amenities.csv
 ```
 
 [Notebook](notebooks/) chứa các bước xử lý bằng Python. [SQL](sql/) định nghĩa cấu trúc lưu trữ và các truy vấn kiểm tra. [Thư mục đầu ra](#outputs) mô tả riêng những file phát sinh khi chạy với nguồn thật.
@@ -242,7 +239,7 @@ Ví dụ, trường cách nhà 218 m thuộc cả ngưỡng 500 m và 1.000 m n�
 Dùng PostgreSQL 15 trở lên để hỗ trợ `UNIQUE NULLS NOT DISTINCT`. Có thể dùng PostgreSQL trong Docker và mở Query Tool bằng pgAdmin 4. Chỉ dùng database thử nghiệm biệt lập.
 
 1. Chạy [01_create_tables.sql](sql/01_create_tables.sql) một lần trên database trống.
-2. Nạp hai CSV mẫu theo [thứ tự cột](data/README.md#mapping). Bỏ qua `amenity_id` và `osm_type` khi nhập tiện ích.
+2. Nạp hai CSV mẫu theo [thứ tự cột](#mapping). Bỏ qua `amenity_id` và `osm_type` khi nhập tiện ích.
 3. Chạy [02_calculate_distances.sql](sql/02_calculate_distances.sql) để tạo cặp trong 5 km. Chạy lại trên cùng nguồn sẽ bỏ qua cặp có sẵn. Khi GPS đổi, phải xử lý các cặp cũ liên quan trước khi tính lại.
 4. Chạy [03_create_views.sql](sql/03_create_views.sql) rồi [04_data_validation.sql](sql/04_data_validation.sql). Với dữ liệu mẫu, kết quả Haversine đối chiếu bằng Python là 45 cặp, trong đó 6 cặp nằm trong 500 m.
 
@@ -288,7 +285,7 @@ Mẫu còn dữ liệu ở **22 địa bàn** theo địa giới TP.HCM cũ. Khi
 - **Sai lệch chọn mẫu.** Trung vị đơn giá giảm từ 185,50 xuống 172,58 triệu đồng/m² sau lọc. Cần kiểm tra độ nhạy của mô hình theo địa bàn và loại nhà trước khi suy rộng kết quả.
 - **Độ chính xác vị trí.** 1.195 tin dùng chung tọa độ với địa chỉ khác theo quy tắc chuẩn hóa của nhóm. Các ngưỡng 50–100 m đặc biệt nhạy với sai số định vị. Khoảng cách đường chim bay không phản ánh thời gian đi bộ.
 
-[Xem báo cáo kiểm tra đầy đủ →](reports/data_quality.md)
+[↑ Mục lục](#toc)
 
 ---
 
@@ -296,7 +293,7 @@ Mẫu còn dữ liệu ở **22 địa bàn** theo địa giới TP.HCM cũ. Khi
 
 ## 13. Cấu trúc thư mục đầu ra
 
-Hai thư mục dưới đây nằm trong `data/` khi chạy với nguồn riêng. Bản clone công khai chỉ có [CSV giả lập](data/sample/) và [hướng dẫn ánh xạ cột](data/README.md#mapping).
+Hai thư mục dưới đây nằm trong `data/` khi chạy với nguồn riêng. Bản clone công khai chỉ có [CSV giả lập](data/sample/) và [hướng dẫn ánh xạ cột](#mapping).
 
 ```text
 data/
@@ -308,6 +305,31 @@ data/
 └── amenities/
     └── osm_amenities_hcm.csv        # 2.861 địa điểm × 8 cột
 ```
+
+<a id="mapping"></a>
+
+<details>
+<summary><strong>Ánh xạ cột CSV sang PostgreSQL</strong></summary>
+
+Mỗi hàng dưới đây tương ứng một vị trí cột theo thứ tự nạp. CSV có header, dấu phẩy phân cách, chuỗi có dấu phẩy nằm trong ngoặc kép. Đọc bằng UTF-8-SIG để chấp nhận cả tệp có và không có BOM. Ô trống ở trường tùy chọn chuyển thành SQL NULL.
+
+| Header BĐS | `properties` | Header tiện ích | `amenities` |
+| --- | --- | --- | --- |
+| Ma_BDS | property_id | OSM_ID | osm_id |
+| Dia_chi | dia_chi | Loai | loai |
+| Vi_do | vi_do | Ten | ten |
+| Kinh_do | kinh_do | Vi_do | vi_do |
+| Tong_gia (trieu) | tong_gia | Kinh_do | kinh_do |
+| Tien_m2 (trieu/m2) | tien_m2 | Kieu_hinh_hoc | kieu_hinh_hoc |
+| Loại hình | loai_hinh | Loai_OSM | loai_osm |
+| Số phòng ngủ | so_phong_ngu | Quan_huyen_cu | quan_huyen_cu |
+| Số phòng tắm | so_phong_tam | | |
+| Số tầng | so_tang | | |
+| Diện tích | dien_tich | | |
+
+PostgreSQL tự sinh `amenity_id`. CSV chưa chứa `osm_type` nên cột này nhận NULL. `Loai_OSM` là giá trị tag, không xác định node, way hay relation. Notebook dừng nếu có mã OSM trùng giữa các loại đối tượng mà CSV không phân biệt được.
+
+</details>
 
 CoMa có thêm `Link`, `Ma_moso` và `Ma_goc`. Chỉ hai CSV chính đi vào PostgreSQL. Khoảng cách được tính sau khi nạp và lưu trong bảng trung gian. Giữ raw và summary cùng phiên để chạy lại bước lọc.
 
@@ -338,7 +360,7 @@ CoMa có thêm `Link`, `Ma_moso` và `Ma_goc`. Chỉ hai CSV chính đi vào Pos
 
 **Đọc một tin.** Nhà 60 m² có giá rao 15.000 triệu đồng, tương đương 15 tỷ đồng. Đơn giá bằng 15.000 ÷ 60 = **250 triệu đồng/m²**. Nếu dự báo đơn giá, đưa cả tổng giá và diện tích vào mô hình sẽ làm lộ cách tính biến mục tiêu.
 
-[Ánh xạ CSV → SQL](data/README.md#mapping) · [Định nghĩa bảng](sql/01_create_tables.sql) · [↑ Mục lục](#toc)
+[Ánh xạ CSV → SQL](#mapping) · [Định nghĩa bảng](sql/01_create_tables.sql) · [↑ Mục lục](#toc)
 
 ---
 
@@ -394,20 +416,38 @@ erDiagram
     properties {
         text property_id PK
         text dia_chi
+        float8 vi_do
+        float8 kinh_do
+        numeric tong_gia
         numeric tien_m2
+        text loai_hinh
+        integer so_phong_ngu
+        integer so_phong_tam
+        integer so_tang
+        numeric dien_tich
     }
-    property_amenity_distances {
-        text property_id PK, FK
-        bigint amenity_id PK, FK
-        float khoang_cach_m
-    }
+
     amenities {
-        bigint amenity_id PK
+        bigint amenity_id PK "IDENTITY"
         bigint osm_id
+        text osm_type
         text loai
         text ten
+        float8 vi_do
+        float8 kinh_do
+        text kieu_hinh_hoc
+        text loai_osm
+        text quan_huyen_cu
+    }
+
+    property_amenity_distances {
+        text property_id PK, FK "properties.property_id"
+        bigint amenity_id PK, FK "amenities.amenity_id"
+        float8 khoang_cach_m
     }
 ```
+
+**Chú thích** · `PK` là khóa chính, `FK` là khóa ngoại. Hai cột mang cả `PK, FK` cùng tạo thành một khóa chính ghép. `float8` là tên tương đương của `double precision` trong PostgreSQL.
 
 ### 16.1. Khóa liên kết
 
@@ -421,11 +461,11 @@ erDiagram
 
 | Tên cột | Kiểu dữ liệu | Ràng buộc | Ví dụ |
 | --- | --- | --- | --- |
-| `property_id` | text | FK đến `properties`, bắt buộc | `NMT_900001` |
-| `amenity_id` | bigint | FK đến `amenities`, bắt buộc | `1` |
+| `property_id` | text | PK ghép, FK → `properties.property_id` | `NMT_900001` |
+| `amenity_id` | bigint | PK ghép, FK → `amenities.amenity_id` | `1` |
 | `khoang_cach_m` | double precision | Bắt buộc, từ 0 đến 5.000 m | `111.19` |
 
-Khóa chính ghép **`(property_id, amenity_id)`** ngăn một cặp xuất hiện hai lần. Một mã tin lặp lại với hai mã tiện ích khác nhau là hợp lệ. Sơ đồ chỉ hiển thị các cột chính. Kiểu lưu trữ và ràng buộc đầy đủ nằm trong [DDL](sql/01_create_tables.sql).
+Khóa chính ghép **`(property_id, amenity_id)`** ngăn một cặp xuất hiện hai lần. Một mã tin lặp lại với hai mã tiện ích khác nhau là hợp lệ. Kiểu lưu trữ và ràng buộc đầy đủ nằm trong [DDL](sql/01_create_tables.sql).
 
 ### 16.3. View tổng hợp
 
@@ -509,4 +549,4 @@ LIMIT 10;
 | --- | ---: | ---: | ---: |
 | NMT_900001 | 250 | 2 | 111.19 |
 
-[↑ Mục lục](#toc) · [Xem hai CSV mẫu](data/sample/) · [Xem kết quả kiểm tra](reports/data_quality.md)
+[↑ Mục lục](#toc) · [Xem hai CSV mẫu](data/sample/) · [Xem kết quả kiểm tra](#quality)

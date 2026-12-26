@@ -1,41 +1,30 @@
-# Python & Jupyter
-venv/
-.venv/
+# Python & macOS
+*venv/
 __pycache__/
-*.py[cod]
 .ipynb_checkpoints/
-.pytest_cache/
+.DS_Store
 
-# Cấu hình riêng và thông tin xác thực
+# Credentials
 .env*
 *.pem
 *.key
-.pgpass
-pgpass.conf
+*pgpass*
 *pg_service.conf
 servers.json
 [Nn]eon*.json
+summary_moso_*.json
 *Payload*Header*
-.DS_Store
-.vscode/
 
-# Dữ liệu riêng và bản sao PostgreSQL
-/data/properties/
-/data/amenities/
-/data/Final/
+# Private data & backups
+/data/*
+!/data/sample/
 *.[cC][sS][vV]
 !/data/sample/properties.csv
 !/data/sample/amenities.csv
-*.tmp
 *.jsonl
-summary_moso_*.json
 *.dump
 *.backup
 *.sql.gz
-*.sqlite*
-*.zip
-*.parquet
-*.xlsx
 backups/
 postgres*/
 *.log
