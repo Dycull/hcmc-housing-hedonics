@@ -17,3 +17,23 @@
 !/data/properties/BĐS_HCM.csv
 !/data/amenities/
 !/data/amenities/osm_amenities_hcm.csv
+
+# Phần Data Analyst (DA)
+!/.env.example
+!/src/analysis/
+!/src/analysis/**/
+!/src/analysis/**/*.ipynb
+!/src/analysis/**/*.py
+!/src/analysis/**/*.sql
+!/src/analysis/**/*.md
+!/src/analysis/requirements.txt
+/src/analysis/**/.*
+/src/analysis/**/__pycache__/
+/src/analysis/**/.ipynb_checkpoints/
+!/reports/
+!/reports/**/
+!/reports/**/*.md
+!/reports/**/*.png
+!/reports/**/*.svg
+!/reports/**/*.csv
+/reports/**/.*

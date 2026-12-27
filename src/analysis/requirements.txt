@@ -1,0 +1,13 @@
+# Thư viện Python cho phân tích dữ liệu (DA) & mô hình Hedonic Pricing
+pandas>=2.2
+numpy>=2.0
+scipy>=1.14
+statsmodels>=0.14
+scikit-learn>=1.5
+matplotlib>=3.9
+seaborn>=0.13
+psycopg[binary]>=3.2
+python-dotenv>=1.0
+pyarrow>=18.0
+ipykernel>=6.29
+jupyterlab>=4.3
