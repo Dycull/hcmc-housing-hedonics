@@ -1,0 +1,4 @@
+﻿loai_hinh,so_tin_tong,pass_all_3,unmatched_street,fail_hard,ty_le_pass_pct,so_tin_sai_quan_gps,trung_vi_gia_tong,trung_vi_gia_pass,trung_vi_gia_fail,chenh_lech_gia_pass_vs_tong_pct
+Nhà hẻm,5743.0,3991.0,176.0,1576.0,69.5,124.0,129.45,136.49,122.9,5.4
+Nhà mặt tiền,4709.0,3364.0,100.0,1245.0,71.4,143.0,266.67,277.78,247.25,4.2
+Nhà chung cư,209.0,58.0,42.0,109.0,27.8,5.0,57.02,57.52,52.82,0.9
