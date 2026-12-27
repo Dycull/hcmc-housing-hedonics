@@ -1,4 +1,4 @@
-﻿Ma_BDS,Dia_chi,Vi_do,Kinh_do,Tong_gia (trieu),Tien_m2 (trieu/m2),Loại hình,Số phòng ngủ,Số phòng tắm,Số tầng,Diện tích
+Ma_BDS,Dia_chi,Vi_do,Kinh_do,Tong_gia (trieu),Tien_m2 (trieu/m2),Loại hình,Số phòng ngủ,Số phòng tắm,Số tầng,Diện tích
 NMT_5308,"371-373 Tân Sơn Nhì, Phường Tân Thành, Quận Tân Phú, Thành phố Hồ Chí Minh",10.794197,106.628987,280000.0,398.86,Nhà mặt tiền,,,12.0,702.0
 NMT_5309,"148-148A-148B Trần Đình Xu, Phường Nguyễn Cư Trinh, Quận 1, Thành phố Hồ Chí Minh",10.762754,106.688014,250000.0,1037.34,Nhà mặt tiền,,,,241.0
 NMT_5310,"406 Cộng Hoà, Phường 13, Quận Tân Bình, Thành phố Hồ Chí Minh",10.8030814,106.6437254,19000.0,135.71,Nhà mặt tiền,4.0,4.0,1.0,140.0
@@ -10451,25 +10451,6 @@ NH_6279,"181/3-3A Liên Tỉnh 5, Phường 5, Quận 8, Thành phố Hồ Chí 
 NH_6280,"63/105 Đường Lê Trọng Lư, Phường Tân Thuận Đông, Quận 7, Thành phố Hồ Chí Minh",10.7561128,106.7278365,8000.0,67.45,Nhà hẻm,2.0,2.0,2.0,118.6
 NH_6281,"57/32 Hồ Thị Kỷ, Phường 1, Quận 10, Thành phố Hồ Chí Minh",10.7651595,106.6770144,4300.0,99.54,Nhà hẻm,2.0,2.0,2.0,43.2
 NH_6282,"28/11 Đông Hưng Thuận 03, Phường Tân Hưng Thuận, Quận 12, Thành phố Hồ Chí Minh",10.83605240493069,106.62658663900909,9500.0,25.27,Nhà hẻm,7.0,6.0,5.0,376.0
-NCC_0193,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,3100.0,41.89,Nhà chung cư,2.0,2.0,1.0,74.0
-NCC_0194,"Đường D1, Phường Tân Hưng, Quận 7, Thành phố Hồ Chí Minh",10.7438381,106.6955671,18000.0,81.82,Nhà chung cư,4.0,3.0,2.0,220.0
-NCC_0195,"14B Kỳ Đồng, Phường 9, Quận 3, Thành phố Hồ Chí Minh",10.7835831,106.6825035,8200.0,81.51,Nhà chung cư,3.0,2.0,1.0,100.6
-NCC_0196,"26 Lê Văn Lương, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.71891186632301,106.69847231468049,3900.0,53.42,Nhà chung cư,3.0,2.0,1.0,73.0
-NCC_0197,"163 Phan Đăng Lưu, Phường 1, Quận Phú Nhuận, Thành phố Hồ Chí Minh",10.8007002,106.6821615,2200.0,42.31,Nhà chung cư,2.0,2.0,1.0,52.0
-NCC_0198,"18 Nguyên Hồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8181849,106.6910497,2150.0,40.57,Nhà chung cư,2.0,2.0,1.0,53.0
-NCC_0199,"15a Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7105889,106.7089059,3990.0,56.2,Nhà chung cư,2.0,2.0,1.0,71.0
-NCC_0200,"110A Phạm Văn Đồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8150098,106.6827308,2190.0,43.8,Nhà chung cư,2.0,2.0,1.0,50.0
-NCC_0201,"205 Nguyễn Xí, Phường 26, Quận Bình Thạnh, Thành phố Hồ Chí Minh",10.8154898,106.7070632,2260.0,41.09,Nhà chung cư,2.0,2.0,1.0,55.0
-NCC_0202,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,2600.0,42.62,Nhà chung cư,2.0,1.0,1.0,61.0
-NCC_0203,"283 Lê Quang Định, Phường 7, Quận Bình Thạnh, Thành phố Hồ Chí Minh",10.811024018427007,106.69324629524836,2290.0,40.89,Nhà chung cư,2.0,2.0,1.0,56.0
-NCC_0204,"Đường Phan Văn Hớn, Phường Đông Hưng Thuận, Quận 12, Thành phố Hồ Chí Minh",10.8305125,106.6102815,2150.0,37.07,Nhà chung cư,2.0,2.0,1.0,58.0
-NCC_0205,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,2450.0,47.12,Nhà chung cư,2.0,1.0,1.0,52.0
-NCC_0206,"Đường Đồng Đen, Phường 14, Quận Tân Bình, Thành phố Hồ Chí Minh",10.790535,106.64343,1850.0,57.81,Nhà chung cư,2.0,1.0,1.0,32.0
-NCC_0207,"110A Phạm Văn Đồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8150098,106.6827308,2170.0,45.21,Nhà chung cư,2.0,2.0,1.0,48.0
-NCC_0208,"26 Nguyễn Thượng Hiền, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.812791344420722,106.68602845225666,2180.0,43.6,Nhà chung cư,2.0,2.0,1.0,50.0
-NCC_0209,"Chung cư De Capella, 116 Lương Định Của, Phường An Khánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",10.7865,106.7355,7900.0,98.38,Nhà chung cư,2.0,2.0,1.0,80.3
-NCC_0210,"Chung cư Sunview Town phường Hiệp Bình Phước - Tam Bình, đường Gò Dưa, khu phố 4, Phường Hiệp Bình Phước, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",10.8645,106.7325,3110.0,47.77,Nhà chung cư,2.0,2.0,1.0,65.1
-NCC_0211,"Khu chung cư Hoàng Quốc Việt, số 64 Hoàng Quốc Việt, Phường Phú Mỹ, Quận 7, Thành phố Hồ Chí Minh",10.7145,106.7385,3200.0,61.42,Nhà chung cư,2.0,1.0,1.0,52.1
 NCC_0001,"Chung cư The Sun Avenue, 28 Mai Chí Thọ, Phường An Phú, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",10.7865,106.7505,8590.0,102.14,Nhà chung cư,2.0,2.0,1.0,84.1
 NCC_0002,"Chung cư 243 Tân Hòa Đông, Phường 14, Quận 6, Thành phố Hồ Chí Minh",10.7595,106.6245,3230.0,55.69,Nhà chung cư,2.0,2.0,1.0,58.0
 NCC_0003,"Đường Lê Vĩnh Hòa, Phường Phú Thọ Hòa, Quận Tân Phú, Thành phố Hồ Chí Minh",10.7862939,106.6232747,28800.0,189.47,Nhà chung cư,30.0,30.0,5.0,152.0
@@ -10660,3 +10641,22 @@ NCC_0189,"Đường Nguyễn Xiển, Phường Long Thạnh Mỹ, Quận 9, Thà
 NCC_0190,"Căn 13.16 Chung cư Thái An 2, Phường Đông Hưng Thuận, Quận 12, Thành phố Hồ Chí Minh",10.8285,106.6275,3700.0,50.59,Nhà chung cư,2.0,2.0,1.0,73.13
 NCC_0191,"Trần Hưng Đạo, Phường Phạm Ngũ Lão, Quận 1, Thành phố Hồ Chí Minh",10.7625,106.6905,15800.0,132.18,Nhà chung cư,2.0,1.0,2.0,119.53
 NCC_0192,"Căn 2.4 - Tầng 3 Chung cư 482A Nơ Trang Long, Phường 13, Quận Bình Thạnh, Thành phố Hồ Chí Minh",10.8197731,106.7056289,3100.0,62.0,Nhà chung cư,2.0,1.0,1.0,50.0
+NCC_0193,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,3100.0,41.89,Nhà chung cư,2.0,2.0,1.0,74.0
+NCC_0194,"Đường D1, Phường Tân Hưng, Quận 7, Thành phố Hồ Chí Minh",10.7438381,106.6955671,18000.0,81.82,Nhà chung cư,4.0,3.0,2.0,220.0
+NCC_0195,"14B Kỳ Đồng, Phường 9, Quận 3, Thành phố Hồ Chí Minh",10.7835831,106.6825035,8200.0,81.51,Nhà chung cư,3.0,2.0,1.0,100.6
+NCC_0196,"26 Lê Văn Lương, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.71891186632301,106.69847231468049,3900.0,53.42,Nhà chung cư,3.0,2.0,1.0,73.0
+NCC_0197,"163 Phan Đăng Lưu, Phường 1, Quận Phú Nhuận, Thành phố Hồ Chí Minh",10.8007002,106.6821615,2200.0,42.31,Nhà chung cư,2.0,2.0,1.0,52.0
+NCC_0198,"18 Nguyên Hồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8181849,106.6910497,2150.0,40.57,Nhà chung cư,2.0,2.0,1.0,53.0
+NCC_0199,"15a Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7105889,106.7089059,3990.0,56.2,Nhà chung cư,2.0,2.0,1.0,71.0
+NCC_0200,"110A Phạm Văn Đồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8150098,106.6827308,2190.0,43.8,Nhà chung cư,2.0,2.0,1.0,50.0
+NCC_0201,"205 Nguyễn Xí, Phường 26, Quận Bình Thạnh, Thành phố Hồ Chí Minh",10.8154898,106.7070632,2260.0,41.09,Nhà chung cư,2.0,2.0,1.0,55.0
+NCC_0202,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,2600.0,42.62,Nhà chung cư,2.0,1.0,1.0,61.0
+NCC_0203,"283 Lê Quang Định, Phường 7, Quận Bình Thạnh, Thành phố Hồ Chí Minh",10.811024018427007,106.69324629524836,2290.0,40.89,Nhà chung cư,2.0,2.0,1.0,56.0
+NCC_0204,"Đường Phan Văn Hớn, Phường Đông Hưng Thuận, Quận 12, Thành phố Hồ Chí Minh",10.8305125,106.6102815,2150.0,37.07,Nhà chung cư,2.0,2.0,1.0,58.0
+NCC_0205,"12 Nguyễn Hữu Thọ, Xã Phước Kiển, Huyện Nhà Bè, Thành phố Hồ Chí Minh",10.7172573,106.7037721,2450.0,47.12,Nhà chung cư,2.0,1.0,1.0,52.0
+NCC_0206,"Đường Đồng Đen, Phường 14, Quận Tân Bình, Thành phố Hồ Chí Minh",10.790535,106.64343,1850.0,57.81,Nhà chung cư,2.0,1.0,1.0,32.0
+NCC_0207,"110A Phạm Văn Đồng, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.8150098,106.6827308,2170.0,45.21,Nhà chung cư,2.0,2.0,1.0,48.0
+NCC_0208,"26 Nguyễn Thượng Hiền, Phường 1, Quận Gò Vấp, Thành phố Hồ Chí Minh",10.812791344420722,106.68602845225666,2180.0,43.6,Nhà chung cư,2.0,2.0,1.0,50.0
+NCC_0209,"Chung cư De Capella, 116 Lương Định Của, Phường An Khánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",10.7865,106.7355,7900.0,98.38,Nhà chung cư,2.0,2.0,1.0,80.3
+NCC_0210,"Chung cư Sunview Town phường Hiệp Bình Phước - Tam Bình, đường Gò Dưa, khu phố 4, Phường Hiệp Bình Phước, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",10.8645,106.7325,3110.0,47.77,Nhà chung cư,2.0,2.0,1.0,65.1
+NCC_0211,"Khu chung cư Hoàng Quốc Việt, số 64 Hoàng Quốc Việt, Phường Phú Mỹ, Quận 7, Thành phố Hồ Chí Minh",10.7145,106.7385,3200.0,61.42,Nhà chung cư,2.0,1.0,1.0,52.1
