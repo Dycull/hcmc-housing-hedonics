@@ -1,0 +1,13 @@
+﻿loai_hinh,nhom_tien_ich,ten_tieng_viet,beta,se_hc3,pct_when_double,pct_ci95_low,pct_ci95_high,p_value,sig_05
+Nhà mặt tiền,school,Trường học,0.0112,0.0312,0.78,-3.4,5.15,0.718632,False
+Nhà hẻm,school,Trường học,0.0715,0.021,5.08,2.13,8.12,0.000651,True
+Nhà mặt tiền,market,Chợ / Siêu thị,-0.0075,0.0259,-0.52,-3.96,3.05,0.773237,False
+Nhà hẻm,market,Chợ / Siêu thị,-0.04,0.0191,-2.73,-5.22,-0.18,0.035874,True
+Nhà mặt tiền,park,Công viên,0.0631,0.0216,4.47,1.46,7.58,0.003419,True
+Nhà hẻm,park,Công viên,0.0055,0.0167,0.38,-1.87,2.68,0.742966,False
+Nhà mặt tiền,healthcare,Y tế (BV + TYT),-0.0766,0.0217,-5.17,-7.92,-2.34,0.000405,True
+Nhà hẻm,healthcare,Y tế (BV + TYT),-0.0841,0.0157,-5.66,-7.65,-3.63,0.0,True
+Nhà mặt tiền,culture_tourism,Văn hóa – Du lịch,0.0274,0.0246,1.92,-1.43,5.38,0.265521,False
+Nhà hẻm,culture_tourism,Văn hóa – Du lịch,0.0692,0.0217,4.91,1.87,8.05,0.00141,True
+Nhà mặt tiền,vocational,Trường dạy nghề,0.0995,0.0277,7.14,3.18,11.25,0.000333,True
+Nhà hẻm,vocational,Trường dạy nghề,-0.0014,0.0243,-0.1,-3.34,3.25,0.953481,False

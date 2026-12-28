@@ -3,7 +3,7 @@
 - **Nhánh Git:** `da/feature-engineering`
 - **Nguồn dữ liệu:** Neon PostgreSQL (`read_only=True`, truy vấn [03_feature_mart_10661.sql](../src/analysis/sql/03_feature_mart_10661.sql)) kết hợp bản đồ lịch sử **Attic OSM `2024-12-01`** (`22` Quận/Huyện, `273` Phường/Xã) và mạng lưới **`66.826` đường có tên OSM** qua biến môi trường cục bộ `OSM_SNAPSHOT_DIR` ([spatial_filter.py](../src/analysis/utils/spatial_filter.py)).
 - **Notebook tái lập:** [02_feature_engineering.ipynb](../src/analysis/notebooks/02_feature_engineering.ipynb)
-- **Cam kết phạm vi:** Giữ nguyên 100% bảng gốc của DE; mọi bước lọc thực hiện phi phá hủy bằng hệ thống cờ (`flag`) trên bảng đặc trưng phẳng đúng **`10.661` dòng (1 dòng / `property_id`) × `143` cột**.
+- **Cam kết phạm vi:** Giữ nguyên 100% bảng gốc của DE; mọi bước lọc thực hiện phi phá hủy bằng hệ thống cờ (`flag`) trên bảng đặc trưng phẳng đúng **`10.661` dòng (1 dòng / `property_id`) × `169` cột** (bao gồm cả 8 loại gốc lẫn **6 nhóm chức năng chuẩn hóa**: `school`, `market`, `park`, `healthcare` = `hospital + health_station`, `culture_tourism` = `tourism_heritage + cultural_center`, `vocational`).
 
 ---
 
@@ -33,8 +33,8 @@
 - **Theo loại hình** ([06_spatial_filter_summary_by_type.csv](tables/06_spatial_filter_summary_by_type.csv), [07_spatial_selection_bias_check.png](figures/07_spatial_selection_bias_check.png)):
   - `Nhà mặt tiền`: **`71,4%`** đạt (`3.364/4.709`); `Nhà hẻm`: **`69,5%`** đạt (`3.991/5.743`).
   - `Nhà chung cư`: chỉ **`27,8%`** đạt (`58/209`) do nhiều căn hộ dùng chung tọa độ tòa nhà hoặc ghi địa chỉ phức hợp — càng củng cố quyết định tách riêng nhà đất cho mô hình Hedonic chính.
-- **Độ nhạy 3 kịch bản `[Count_Lower, Count_Pin, Count_Upper]` ở bán kính `1.000 m`** ($e_1 = 223\text{ m}, e_2 = 273\text{ m}$):
-  - Trên tập cốt lõi, **`98,8%`** tin đổi số đếm `school`, **`96,9%`** đổi `market`, **`72,4%`** đổi `park` và **`61,7%`** đổi `hospital` giữa `R - e` và `R + e`. Việc chạy mô hình trên cả 3 kịch bản ở Bước 3 sẽ chứng minh hệ số nào thật sự bền vững trước sai số trượt dọc còn sót.
+- **Độ nhạy 3 kịch bản `[Count_Lower, Count_Pin, Count_Upper]` ở bán kính `1.000 m`** ($e_1 = 223\text{ m}, e_2 = 273\text{ m}$) trên **6 nhóm chức năng**:
+  - Trên tập cốt lõi, **`98,8%`** tin đổi số đếm `school`, **`96,9%`** đổi `market`, **`74,0%`** đổi `healthcare`, **`72,4%`** đổi `park`, **`55,3%`** đổi `culture_tourism` và **`32,8%`** đổi `vocational` giữa `R - e` và `R + e`. Việc chạy mô hình trên cả 3 kịch bản ở Bước 3 sẽ chứng minh hệ số nào thật sự bền vững trước sai số trượt dọc còn sót.
 
 ---
 
@@ -48,6 +48,6 @@
 | `in_hedonic_urban17_strict` | `6.978` | `186,16` | **Kiểm tra độ nhạy chặt:** Loại thêm 5 huyện ngoại thành độ phủ OSM thấp, 88 BĐS thương mại (> 30 phòng ngủ) và ngoại lai giá P1–P99. |
 
 ### Tệp đầu ra cục bộ (`src/analysis/.processed/` — đã được `.gitignore` chặn)
-- `hcmc_hedonic_features_10661.parquet` (`3,17 MB`, `10.661 × 143` cột): Đầu vào trực tiếp cho Bước 3 (`03_statistical_tests.ipynb` và `04_hedonic_modeling.ipynb`).
-- `powerbi_properties_10661.csv` (`5,36 MB`, `10.661 × 50` cột, UTF-8-SIG): Nạp thẳng vào **Power BI** (1 dòng/`property_id`, không nhân bản giá).
-- `powerbi_amenities_2861.csv` (`0,33 MB`, `2.861 × 9` cột, UTF-8-SIG): Bảng địa điểm tiện ích cho bản đồ Power BI.
+- `hcmc_hedonic_features_10661.parquet` (`3,67 MB`, `10.661 × 169` cột): Đầu vào trực tiếp cho Bước 3 (`03_statistical_tests.ipynb` và `04_hedonic_modeling.ipynb`).
+- `powerbi_properties_10661.csv` (`5,86 MB`, `10.661 × 57` cột, UTF-8-SIG): Nạp thẳng vào **Power BI** (1 dòng/`property_id`, không nhân bản giá, có đủ 6 nhóm tiện ích).
+- `powerbi_amenities_2861.csv` (`0,40 MB`, `2.861 × 11` cột, UTF-8-SIG): Bảng địa điểm tiện ích cho bản đồ Power BI (kèm cột ánh xạ `nhom_chuc_nang` & `ten_nhom_chuc_nang` theo đúng 6 nhóm chức năng).

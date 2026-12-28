@@ -1,0 +1,8 @@
+﻿kiem_dinh,tap_mau,thong_ke,p_value,hieu_ung,ket_luan
+Kruskal-Wallis: 3 loại hình BĐS,Toàn tập (N=10.661),1940.02,0.0,—,Khác biệt rất có ý nghĩa (p < 0.001)
+Mann-Whitney U: Nhà mặt tiền vs Nhà hẻm,"n1=4,709, n2=5,743",19891076.5,0.0,rank-biserial r = +0.471,Trung vị 266.7 vs 129.4 tr/m²
+Mann-Whitney U: Nhà mặt tiền vs Nhà chung cư,"n1=4,709, n2=209",877751.0,5.464855165952264e-82,rank-biserial r = +0.784,Trung vị 266.7 vs 57.0 tr/m²
+Mann-Whitney U: Nhà hẻm vs Nhà chung cư,"n1=5,743, n2=209",905411.0,6.57572192208423e-36,rank-biserial r = +0.509,Trung vị 129.4 vs 57.0 tr/m²
+Kruskal-Wallis: 5 vùng vĩ mô,"Tập cốt lõi (n=7,295)",2705.4,0.0,—,Khác biệt địa lý rất mạnh (p < 0.001)
+Kruskal-Wallis: 22 địa bàn TP.HCM,"Tập cốt lõi (n=7,295)",3224.03,0.0,—,Khác biệt giữa 22 địa bàn rất mạnh (p < 0.001)
+Mann-Whitney U: Nhà đất Đạt vs Rớt 3 màng lọc không gian,"n_pass=7,355, n_fail=3,097",12636033.0,8.645313877118744e-19,rank-biserial r = +0.109,"Trung vị 183.4 vs 156.2 tr/m² (hiệu ứng nhỏ, chủ yếu do nội thành pass cao hơn)"
