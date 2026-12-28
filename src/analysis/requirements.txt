@@ -9,5 +9,7 @@ seaborn>=0.13
 psycopg[binary]>=3.2
 python-dotenv>=1.0
 pyarrow>=18.0
+requests>=2.32
+osmium>=4.4
 ipykernel>=6.29
 jupyterlab>=4.3

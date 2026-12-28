@@ -1,7 +1,7 @@
 # Ghi chú Kế hoạch Phiên Tiếp Theo: Nâng cấp Khoảng cách Đường đi Thực tế (Hybrid Network Routing)
 
-- **Ngày ghi nhận:** 2026-12-27
-- **Trạng thái:** Chờ thực hiện ở phiên tiếp theo (đã hoàn tất vòng thử nghiệm đối chứng đầu tiên tại [04_network_vs_haversine_report.md](04_network_vs_haversine_report.md)).
+- **Ngày ghi nhận:** 2026-12-27 (Cập nhật hoàn tất: 2026-12-28)
+- **Trạng thái:** **ĐÃ HOÀN TẤT VÒNG 2 (BẢN CHỐT 6 NHÓM CHUẨN WALD & KHÍ HẬU TP.HCM)** — Xem báo cáo tổng hợp chính thức tại [FINAL_REPORT_HYBRID_HEDONIC_HCMC.md](FINAL_REPORT_HYBRID_HEDONIC_HCMC.md) và chi tiết kỹ thuật tại [05_hybrid_network_routing_v2_report.md](05_hybrid_network_routing_v2_report.md). Mô hình chính thức **`M_Hybrid_HCMC_Main`** (`n = 7.114`, giữ `97,52%` mẫu, đủ `305.873` đường/hẻm OSM `2025-01-01`, gộp Giáo dục `5p` xe máy, tách Chợ truyền thống `-10,20%` vs Bán lẻ hiện đại `+0,39%`, Công viên đi bộ `<= 400 m` `+9,62%`, Y tế chim bay `-5,38%`) đạt `R² = 0,6570`, `CV5 R² = 0,6523`, `ΔAIC = -34,6` vs Haversine 6G (`-81,2` vs chưa tách Chợ/ST); bản mở rộng Y tế 3 vành đai **`M_Hybrid_HCMC_3RingHC`** đạt `R² = 0,6589`, `ΔAIC = -70,1`, vượt Haversine 95% ngoài mẫu (`Bootstrap CI [-4,89 ; -0,19] × 10⁻³`). Bước kế tiếp là dựng Dashboard Power BI V2 & trang trình bày `github.io`.
 
 ---
 
