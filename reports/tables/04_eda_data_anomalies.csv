@@ -1,0 +1,9 @@
+﻿hang_muc,so_tin,ty_le_pct,de_xuat_xu_ly_DA
+so_tang > 20 ở nhà phố/hẻm (VD: NH_2925 = 127 tầng),1,0.009,Đưa về NULL / loại ngoại lai khi dùng so_tang; báo DE kiểm tra tin NH_2925
+Nhà chung cư có so_tang > 1 (lẫn số tầng căn hộ vs tầng tòa nhà),22,0.206,Không dùng chung ý nghĩa so_tang giữa chung cư và nhà đất trong mô hình
+"so_phong_ngu > 30 (khách sạn, CHDV, tòa nhà thương mại)",88,0.825,Kiểm tra độ nhạy (sensitivity) tách nhóm BĐS thương mại quy mô lớn
+so_phong_tam = 0 (đất trống hoặc lỗi nhập liệu),1,0.009,Kiểm tra và xử lý khi dùng biến phòng tắm
+"Đơn giá ngoại lai cực đoan (dưới P1 = 26,4 hoặc trên P99 = 1.210,8 tr/m²)",214,2.0,Chạy mô hình cả tập gốc và tập trim/winsorize P1–P99 để kiểm chứng độ bền
+Tin dùng chung tọa độ GPS với tin khác,1429,13.4,Tránh đặt kết luận chính ở ngưỡng quá nhỏ 50–100 m; dùng cluster SE nếu cần
+Tin nằm trong nhóm trùng cả 10 thuộc tính ngoài property_id,25,0.234,Ghi nhận theo README DE; kiểm tra loại 13 dòng dư ở bước sensitivity
+Nhóm cùng địa chỉ nhưng diện tích lệch ≥3x trong khi tổng giá gần bằng (nghi lẫn DT đất vs DT sàn),64,0.6,Báo DE tham khảo; loại/đánh dấu khi kiểm tra độ nhạy đơn giá

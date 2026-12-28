@@ -1,0 +1,29 @@
+﻿cap_thong_ke,ten_nhom,n_core_v2,v1_circuity_median,v2_circuity_median,v1_asym_median_m,v2_asym_median_m,v2_mc_1km_mean,v2_walk_400m_mean,v2_iso_5min_mean,v2_hav_1km_mean,v2_shrink_mc1k_vs_hav_pct
+Dia_ban_CBD,Huyện Bình Chánh,17,1.218,1.194,356.7,182.1,,,,,
+Dia_ban_CBD,Huyện Cần Giờ,1,1.135,1.135,230.3,276.6,,,,,
+Dia_ban_CBD,Huyện Củ Chi,35,1.103,1.092,207.4,310.8,,,,,
+Dia_ban_CBD,Huyện Hóc Môn,76,1.159,1.139,213.3,304.8,,,,,
+Dia_ban_CBD,Huyện Nhà Bè,28,1.193,1.188,289.4,219.3,,,,,
+Dia_ban_CBD,Quận 1,642,1.426,1.384,195.3,156.1,,,,,
+Dia_ban_CBD,Quận 10,442,1.19,1.153,135.3,39.9,,,,,
+Dia_ban_CBD,Quận 11,195,1.166,1.13,179.0,108.2,,,,,
+Dia_ban_CBD,Quận 12,190,1.265,1.187,176.2,99.6,,,,,
+Dia_ban_CBD,Quận 3,624,1.252,1.212,293.6,114.1,,,,,
+Dia_ban_CBD,Quận 4,82,1.371,1.328,369.8,293.5,,,,,
+Dia_ban_CBD,Quận 5,251,1.139,1.116,129.3,119.7,,,,,
+Dia_ban_CBD,Quận 6,112,1.097,1.093,106.9,124.4,,,,,
+Dia_ban_CBD,Quận 7,122,1.341,1.326,236.4,215.1,,,,,
+Dia_ban_CBD,Quận 8,156,1.197,1.194,125.7,122.7,,,,,
+Dia_ban_CBD,Quận Bình Thạnh,876,1.33,1.303,269.7,221.0,,,,,
+Dia_ban_CBD,Quận Bình Tân,395,1.157,1.124,338.2,196.6,,,,,
+Dia_ban_CBD,Quận Gò Vấp,609,1.265,1.235,61.9,90.0,,,,,
+Dia_ban_CBD,Quận Phú Nhuận,701,1.258,1.22,204.2,204.1,,,,,
+Dia_ban_CBD,Quận Tân Bình,831,1.165,1.12,405.5,126.4,,,,,
+Dia_ban_CBD,Quận Tân Phú,379,1.18,1.133,499.3,109.3,,,,,
+Dia_ban_CBD,TP Thủ Đức,350,1.341,1.3,495.8,409.9,,,,,
+Nhom_tien_ich_1km,Giáo dục,134204,1.562,1.492,64.7,41.5,8.456,1.287,24.452,18.876,-55.2
+Nhom_tien_ich_1km,Chợ truyền thống,19623,1.497,1.415,47.5,19.8,1.423,0.252,3.75,2.759,-48.4
+Nhom_tien_ich_1km,Bán lẻ hiện đại (ST & TTTM),57537,1.497,1.443,47.5,39.1,3.976,0.685,11.229,8.099,-50.9
+Nhom_tien_ich_1km,Công viên,12866,1.606,1.537,130.9,87.1,0.711,0.102,2.38,1.811,-60.7
+Nhom_tien_ich_1km,Y tế (BV + TYT),24186,1.548,1.5,91.9,62.7,1.538,0.224,4.507,3.4,-54.8
+Nhom_tien_ich_1km,Văn hóa – Du lịch,9768,1.617,1.548,158.2,119.6,0.503,0.077,1.846,1.375,-63.4

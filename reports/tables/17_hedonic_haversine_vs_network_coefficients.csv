@@ -1,0 +1,43 @@
+﻿ma_mo_hinh,bien,ten_tieng_viet,ten_cot,beta,se_hc3,se_ward_cluster,p_hc3,p_ward_cluster,pct_when_double,pct_ci95_low,pct_ci95_high,vif
+M2_Hav,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_dist_cbd_q1_km,-0.5785,0.0315,0.057,0.0,0.0,-33.03,-35.84,-30.11,4.08
+M2_Hav,school,Trường học,ln1p_cnt_school_1000m,0.0455,0.0178,0.0312,0.01059,0.144186,3.2,0.74,5.73,3.05
+M2_Hav,market,Chợ / Siêu thị,ln1p_cnt_market_1000m,-0.0396,0.0154,0.0286,0.010173,0.165449,-2.71,-4.73,-0.65,2.24
+M2_Hav,park,Công viên,ln1p_cnt_park_1000m,0.0447,0.0133,0.0199,0.000754,0.024546,3.15,1.3,5.02,1.48
+M2_Hav,healthcare,Y tế (BV + TYT),ln1p_cnt_healthcare_1000m,-0.0841,0.0129,0.0237,0.0,0.00038,-5.66,-7.3,-3.99,2.36
+M2_Hav,culture_tourism,Văn hóa – Du lịch,ln1p_cnt_culture_tourism_1000m,0.0556,0.0164,0.0286,0.000699,0.052335,3.93,1.64,6.27,2.5
+M2_Hav,vocational,Trường dạy nghề,ln1p_cnt_vocational_1000m,0.0593,0.0183,0.036,0.001198,0.099441,4.2,1.64,6.82,1.15
+M2_NetCBD_Only,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_net_cbd_km,-0.5463,0.0355,0.0554,0.0,0.0,-31.52,-34.74,-28.14,4.42
+M2_NetCBD_Only,school,Trường học,ln1p_cnt_school_1000m,0.0421,0.0182,0.0331,0.020584,0.204102,2.96,0.45,5.53,3.1
+M2_NetCBD_Only,market,Chợ / Siêu thị,ln1p_cnt_market_1000m,-0.0357,0.0157,0.0291,0.022421,0.21896,-2.45,-4.5,-0.35,2.24
+M2_NetCBD_Only,park,Công viên,ln1p_cnt_park_1000m,0.0582,0.0134,0.0201,1.3e-05,0.003729,4.12,2.25,6.03,1.49
+M2_NetCBD_Only,healthcare,Y tế (BV + TYT),ln1p_cnt_healthcare_1000m,-0.093,0.0131,0.0242,0.0,0.000125,-6.24,-7.89,-4.56,2.41
+M2_NetCBD_Only,culture_tourism,Văn hóa – Du lịch,ln1p_cnt_culture_tourism_1000m,0.0861,0.0162,0.0292,0.0,0.003166,6.15,3.84,8.52,2.39
+M2_NetCBD_Only,vocational,Trường dạy nghề,ln1p_cnt_vocational_1000m,0.0721,0.0188,0.0389,0.000123,0.063799,5.13,2.48,7.84,1.17
+M2_Net1km_MC_RT,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_net_cbd_km,-0.5714,0.0297,0.0506,0.0,0.0,-32.7,-35.36,-29.93,2.13
+M2_Net1km_MC_RT,school,Trường học,ln1p_net_school_1000m,-0.0037,0.0127,0.027,0.768006,0.890158,-0.26,-1.96,1.47,2.0
+M2_Net1km_MC_RT,market,Chợ / Siêu thị,ln1p_net_market_1000m,-0.0598,0.0122,0.0183,1e-06,0.0011,-4.06,-5.64,-2.45,1.73
+M2_Net1km_MC_RT,park,Công viên,ln1p_net_park_1000m,0.0382,0.0156,0.0217,0.0147,0.078189,2.68,0.52,4.89,1.25
+M2_Net1km_MC_RT,healthcare,Y tế (BV + TYT),ln1p_net_healthcare_1000m,-0.0399,0.0143,0.0288,0.005163,0.166357,-2.73,-4.59,-0.82,1.84
+M2_Net1km_MC_RT,culture_tourism,Văn hóa – Du lịch,ln1p_net_culture_tourism_1000m,0.0714,0.0198,0.0357,0.000305,0.045559,5.08,2.29,7.94,1.55
+M2_Net1km_MC_RT,vocational,Trường dạy nghề,ln1p_net_vocational_1000m,0.1094,0.0263,0.0412,3.1e-05,0.00787,7.88,4.09,11.8,1.08
+M2_Net1km_MC_Fwd,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_net_cbd_fwd_km,-0.5697,0.0282,0.0486,0.0,0.0,-32.62,-35.16,-29.99,2.2
+M2_Net1km_MC_Fwd,school,Trường học,ln1p_net_fwd_school_1000m,-0.0018,0.0129,0.028,0.890616,0.949494,-0.12,-1.86,1.64,1.98
+M2_Net1km_MC_Fwd,market,Chợ / Siêu thị,ln1p_net_fwd_market_1000m,-0.0669,0.0123,0.0191,0.0,0.000446,-4.53,-6.12,-2.93,1.7
+M2_Net1km_MC_Fwd,park,Công viên,ln1p_net_fwd_park_1000m,0.0423,0.0153,0.0224,0.005618,0.058873,2.98,0.86,5.14,1.24
+M2_Net1km_MC_Fwd,healthcare,Y tế (BV + TYT),ln1p_net_fwd_healthcare_1000m,-0.0241,0.0138,0.0266,0.081152,0.365136,-1.66,-3.48,0.21,1.78
+M2_Net1km_MC_Fwd,culture_tourism,Văn hóa – Du lịch,ln1p_net_fwd_culture_tourism_1000m,0.0598,0.0188,0.0315,0.001497,0.057431,4.23,1.6,6.93,1.57
+M2_Net1km_MC_Fwd,vocational,Trường dạy nghề,ln1p_net_fwd_vocational_1000m,0.0926,0.0256,0.04,0.000301,0.020778,6.63,2.98,10.4,1.07
+M2_Iso5m_MC,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_time_cbd_min,-0.6461,0.0343,0.0584,0.0,0.0,-36.1,-39.01,-33.05,3.42
+M2_Iso5m_MC,school,Trường học,ln1p_iso_school_5min,0.0418,0.0172,0.0323,0.015158,0.195822,2.94,0.56,5.38,4.11
+M2_Iso5m_MC,market,Chợ / Siêu thị,ln1p_iso_market_5min,-0.0418,0.0161,0.0317,0.009616,0.188023,-2.85,-4.96,-0.7,2.85
+M2_Iso5m_MC,park,Công viên,ln1p_iso_park_5min,0.0454,0.0129,0.0218,0.000418,0.036906,3.2,1.41,5.02,1.62
+M2_Iso5m_MC,healthcare,Y tế (BV + TYT),ln1p_iso_healthcare_5min,-0.1148,0.0139,0.0278,0.0,3.5e-05,-7.65,-9.37,-5.89,2.96
+M2_Iso5m_MC,culture_tourism,Văn hóa – Du lịch,ln1p_iso_culture_tourism_5min,0.0608,0.0163,0.0277,0.000192,0.027866,4.31,2.02,6.65,2.78
+M2_Iso5m_MC,vocational,Trường dạy nghề,ln1p_iso_vocational_5min,0.0709,0.0178,0.0365,6.5e-05,0.051734,5.04,2.54,7.6,1.25
+M2_Walk1km,cbd_q1,Khoảng cách/TG tới CBD Q.1,ln_net_cbd_km,-0.5476,0.0314,0.0519,0.0,0.0,-31.59,-34.44,-28.6,2.8
+M2_Walk1km,school,Trường học,ln1p_walk_school_1000m,0.0186,0.0137,0.0302,0.17312,0.537713,1.3,-0.56,3.19,2.18
+M2_Walk1km,market,Chợ / Siêu thị,ln1p_walk_market_1000m,-0.0495,0.013,0.0213,0.000134,0.020114,-3.37,-5.06,-1.65,1.85
+M2_Walk1km,park,Công viên,ln1p_walk_park_1000m,0.048,0.0146,0.0217,0.001048,0.027071,3.38,1.35,5.46,1.37
+M2_Walk1km,healthcare,Y tế (BV + TYT),ln1p_walk_healthcare_1000m,-0.0432,0.0134,0.0247,0.001282,0.080714,-2.95,-4.7,-1.16,1.89
+M2_Walk1km,culture_tourism,Văn hóa – Du lịch,ln1p_walk_culture_tourism_1000m,0.0955,0.0177,0.0294,0.0,0.001167,6.85,4.3,9.45,1.73
+M2_Walk1km,vocational,Trường dạy nghề,ln1p_walk_vocational_1000m,0.0858,0.0233,0.0385,0.000235,0.025783,6.12,2.82,9.54,1.12

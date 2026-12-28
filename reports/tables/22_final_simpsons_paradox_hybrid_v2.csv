@@ -1,0 +1,7 @@
+﻿bien,ten_tieng_viet,thuoc_do_hybrid,spearman_tho,spearman_noi_nhom_quan_loaihinh,hybrid_toan_loi_pct,hybrid_ci95_lo,hybrid_ci95_hi,p_hc3,p_ward_cluster,hybrid_mat_tien_pct,hybrid_nha_hem_pct,p_interaction_mt_vs_hem_hc3,p_interaction_mt_vs_hem_cluster
+park,Công viên,Đi bộ ≤ 400 m,0.1645,0.0337,9.62,5.0,14.44,2.9e-05,0.000205,10.57,7.02,0.235194,0.317688
+education,Giáo dục,5 phút xe máy,0.5049,0.0969,6.04,3.82,8.3,0.0,0.004094,5.41,6.73,0.377351,0.468252
+culture_tourism,Văn hóa – Du lịch,Xe máy 1 km,0.3679,0.1066,4.59,1.96,7.29,0.000551,0.023534,4.06,3.64,0.409295,0.48916
+modern_retail,Bán lẻ hiện đại (ST & TTTM),Xe máy 1 km,0.2643,0.0503,0.39,-1.17,1.98,0.624152,0.751882,0.13,0.88,0.039916,0.113204
+healthcare,Y tế (BV + TYT),Chim bay 1 km,0.4429,0.033,-5.38,-7.08,-3.65,0.0,0.000766,-5.06,-5.13,0.712138,0.729579
+traditional_market,Chợ truyền thống,Xe máy 1 km,0.2962,-0.0367,-10.2,-12.07,-8.29,0.0,0.0,-8.24,-11.32,0.037457,0.092984

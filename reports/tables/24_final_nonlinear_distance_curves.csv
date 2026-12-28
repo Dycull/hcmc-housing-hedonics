@@ -1,0 +1,25 @@
+﻿nhom,ten_nhom,thu_tu,vanh_dai,n_obs,pct_effect,ci95_lo,ci95_hi,p_hc3,p_ward_cluster,la_moc_so_sanh
+traditional_market,Chợ truyền thống (xe máy),0,0-250m,497,-14.16,-19.18,-8.83,0.0,0.00026,False
+traditional_market,Chợ truyền thống (xe máy),1,250-500m,1493,-14.61,-18.53,-10.5,0.0,2e-05,False
+traditional_market,Chợ truyền thống (xe máy),2,500-800m,2083,-10.54,-14.35,-6.57,0.0,0.00026,False
+traditional_market,Chợ truyền thống (xe máy),3,800-1200m,1377,-2.59,-6.72,1.73,0.23567,0.40164,False
+traditional_market,Chợ truyền thống (xe máy),4,1200-2000m,1126,0.0,0.0,0.0,1.0,1.0,True
+traditional_market,Chợ truyền thống (xe máy),5,>2000m,538,6.01,0.36,11.97,0.0366,0.11317,False
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),0,0-250m,1240,8.79,2.07,15.96,0.0096,0.12733,False
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),1,250-500m,2429,9.74,3.29,16.6,0.00264,0.083,False
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),2,500-800m,1967,7.67,1.38,14.35,0.01606,0.16012,False
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),3,800-1200m,941,9.42,2.77,16.5,0.00491,0.06392,False
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),4,1200-2000m,367,0.0,0.0,0.0,1.0,1.0,True
+modern_retail,Bán lẻ hiện đại — ST & TTTM (xe máy),5,>2000m,170,-21.12,-28.85,-12.55,1e-05,2e-05,False
+park,Công viên (đi bộ thực tế),0,0-200m,101,24.12,10.58,39.32,0.00025,0.00055,False
+park,Công viên (đi bộ thực tế),1,200-400m,522,16.5,9.85,23.57,0.0,0.00013,False
+park,Công viên (đi bộ thực tế),2,400-600m,831,8.26,3.08,13.7,0.00151,0.0365,False
+park,Công viên (đi bộ thực tế),3,600-1000m,1924,10.23,6.18,14.43,0.0,0.00033,False
+park,Công viên (đi bộ thực tế),4,1000-1500m,2042,3.93,0.33,7.66,0.03207,0.12482,False
+park,Công viên (đi bộ thực tế),5,>1500m,1694,0.0,0.0,0.0,1.0,1.0,True
+education,Giáo dục (đi bộ thực tế),0,0-150m,849,21.01,6.58,37.39,0.00324,0.00653,False
+education,Giáo dục (đi bộ thực tế),1,150-300m,2279,20.59,6.61,36.4,0.00289,0.0056,False
+education,Giáo dục (đi bộ thực tế),2,300-500m,2285,19.37,5.65,34.87,0.00448,0.00826,False
+education,Giáo dục (đi bộ thực tế),3,500-800m,1153,17.66,4.25,32.81,0.00844,0.01261,False
+education,Giáo dục (đi bộ thực tế),4,800-1500m,455,17.0,3.6,32.14,0.01142,0.01579,False
+education,Giáo dục (đi bộ thực tế),5,>1500m,93,0.0,0.0,0.0,1.0,1.0,True
