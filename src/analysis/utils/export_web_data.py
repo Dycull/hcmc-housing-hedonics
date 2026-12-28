@@ -173,10 +173,90 @@ def export_site_data() -> None:
         "window.HCMC_DATA = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n",
         encoding="utf-8",
     )
+
+    # Xuất thêm bundle siêu gọn cho Interactive 4-Tab Web Dashboard (`docs/dashboard.html`)
+    # 7.114 căn sạch + 2.861 tiện ích dạng mảng tuple để tải nhanh (< 1 MB, gzip ~250 KB)
+    preds = pd.read_csv(PROC_DIR / "powerbi_hedonic_predictions_v2_7114.csv")
+    c_m = core.merge(
+        preds[["property_id", "pred_tien_m2_hybrid_v2", "pct_chenh_lech_gia_chao"]],
+        on="property_id",
+        how="inner",
+        validate="one_to_one",
+    )
+    dist_vocab = sorted(c_m["quan_huyen"].unique().tolist())
+    dist_to_i = {d: i for i, d in enumerate(dist_vocab)}
+
+    # Tuple schema `props`:
+    # [0:id, 1:dia_chi_ngan, 2:dist_i, 3:is_front(0/1), 4:lat, 5:lon, 6:dt, 7:tien_m2,
+    #  8:pred_m2, 9:pct_diff, 10:cbd_km, 11:cbd_min, 12:cbd_spd, 13:circuity,
+    #  14:park400(0/1), 15:edu5m, 16:cho1k, 17:st1k, 18:hc1k, 19:cult1k]
+    prop_rows = []
+    for r in c_m.itertuples(index=False):
+        # Rút gọn đuôi ", Thành phố Hồ Chí Minh" cho nhẹ file
+        addr_short = str(r.dia_chi).replace(", Thành phố Hồ Chí Minh", "").replace(", TP.HCM", "").strip()
+        prop_rows.append([
+            str(r.property_id),
+            addr_short,
+            dist_to_i[str(r.quan_huyen)],
+            1 if r.loai_hinh == "Nhà mặt tiền" else 0,
+            round(float(r.vi_do_clean), 5),
+            round(float(r.kinh_do_clean), 5),
+            round(float(r.dien_tich), 1),
+            round(float(r.tien_m2), 1),
+            round(float(r.pred_tien_m2_hybrid_v2), 1),
+            round(float(r.pct_chenh_lech_gia_chao), 1),
+            round(float(r.net_cbd_roundtrip_m) / 1000.0, 2),
+            round(float(r.time_cbd_roundtrip_min), 1),
+            round(float(r.mc_speed_cbd_kmh), 1),
+            round(float(r.net_cbd_circuity), 2),
+            int(r.has_park_w400),
+            int(r.iso_cnt_education_5min),
+            int(r.net_cnt_traditional_market_1000m),
+            int(r.net_cnt_modern_retail_1000m),
+            int(r.hav_cnt_healthcare_1000m_clean),
+            int(r.net_cnt_culture_tourism_1000m),
+        ])
+
+    am_df = pd.read_csv(PBI_AMEN_V2)
+    grp_vocab = ["education", "traditional_market", "modern_retail", "park", "healthcare", "culture_tourism"]
+    grp_to_i = {g: i for i, g in enumerate(grp_vocab)}
+    # Tuple schema `amenities`: [0:name, 1:grp_i, 2:lat, 3:lon, 4:dist_i (-1 if buffer)]
+    amen_rows = []
+    for r in am_df.itertuples(index=False):
+        qh_val = str(r.quan_huyen) if pd.notna(r.quan_huyen) else ""
+        amen_rows.append([
+            str(r.Ten) if pd.notna(r.Ten) else "(Không tên)",
+            grp_to_i[str(r.nhom_chuc_nang)],
+            round(float(r.Vi_do), 5),
+            round(float(r.Kinh_do), 5),
+            dist_to_i.get(qh_val, -1),
+        ])
+
+    dash_payload = {
+        "districts": dist_vocab,
+        "amenity_groups": [
+            {"key": "education", "label": "Giáo dục (1.567)", "color": "#2563eb"},
+            {"key": "traditional_market", "label": "Chợ truyền thống (216)", "color": "#dc2626"},
+            {"key": "modern_retail", "label": "Bán lẻ hiện đại ST/TTTM (581)", "color": "#0284c7"},
+            {"key": "park", "label": "Công viên (182)", "color": "#16a34a"},
+            {"key": "healthcare", "label": "Y tế BV/TYT (206)", "color": "#9333ea"},
+            {"key": "culture_tourism", "label": "Văn hóa – Du lịch (109)", "color": "#d97706"},
+        ],
+        "props": prop_rows,
+        "amenities": amen_rows,
+    }
+    dash_out = DOCS_DATA_DIR / "dashboard_data.js"
+    dash_out.write_text(
+        "// Auto-generated compact dataset (7,114 clean properties + 2,861 OSM amenities)\n"
+        "window.HCMC_DASH = " + json.dumps(dash_payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+
     for fn in FIGURES_TO_COPY:
         shutil.copy2(FIG_DIR / fn, DOCS_FIG_DIR / fn)
 
     print(f"[Saved] {js_out} ({js_out.stat().st_size/1e3:.1f} KB)")
+    print(f"[Saved] {dash_out} ({dash_out.stat().st_size/1e3:.1f} KB)")
     print(f"[Copied] {len(FIGURES_TO_COPY)} figures -> {DOCS_FIG_DIR}")
 
 

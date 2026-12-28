@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive BI Dashboard · Định giá Hedonic TP.HCM (n = 7.114)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top BI Header -->
+  <header class="dash-header">
+    <div class="dash-header-inner">
+      <a class="dash-brand" href="dashboard.html">
+        HCMC Hedonic BI Dashboard
+        <span class="dash-brand-pill">LIVE · 7.114 CĂN</span>
+      </a>
+      <div class="page-tabs">
+        <button class="page-tab active" data-page="p1">Trang 1 · Bản đồ &amp; Thị trường</button>
+        <button class="page-tab" data-page="p2">Trang 2 · Mạng hẻm &amp; Tiện ích</button>
+        <button class="page-tab" data-page="p3">Trang 3 · Simpson &amp; Phi tuyến</button>
+        <button class="page-tab" data-page="p4">Trang 4 · Tra cứu Định giá</button>
+      </div>
+      <a class="btn-back" href="index.html">← Trang Báo cáo</a>
+    </div>
+  </header>
+
+  <!-- Global Slicer Bar -->
+  <div class="slicer-bar">
+    <div class="slicer-inner">
+      <div class="slicer-group">
+        <label for="fDistrict">Quận / Huyện</label>
+        <select id="fDistrict"></select>
+      </div>
+      <div class="slicer-group">
+        <label for="fType">Loại hình</label>
+        <select id="fType">
+          <option value="ALL">Tất cả (Mặt tiền &amp; Hẻm)</option>
+          <option value="frontage">Nhà mặt tiền</option>
+          <option value="alley">Nhà hẻm</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="fPark">Công viên ≤ 400 m đi bộ</label>
+        <select id="fPark">
+          <option value="ALL">Tất cả</option>
+          <option value="yes">Có Công viên ≤ 400 m</option>
+          <option value="no">Không có trong 400 m</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="fVal">So với giá ước tính Hybrid</label>
+        <select id="fVal">
+          <option value="ALL">Tất cả mức giá</option>
+          <option value="good">Giá tốt (chào thấp ≥ 15%)</option>
+          <option value="fair">Sát giá (−15% → +15%)</option>
+          <option value="high">Chào cao (≥ +15%)</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="fArea">Diện tích đất</label>
+        <select id="fArea">
+          <option value="ALL">Mọi diện tích</option>
+          <option value="small">&lt; 60 m²</option>
+          <option value="mid">60 – 120 m²</option>
+          <option value="large">&gt; 120 m²</option>
+        </select>
+      </div>
+      <button id="btnResetFilters" class="btn-reset">Đặt lại bộ lọc</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="dash-main">
+
+    <!-- Live KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-tile">
+        <div class="k-lbl">Số căn thỏa bộ lọc</div>
+        <div id="kpiCount" class="k-val">—</div>
+        <div id="kpiCountSub" class="k-sub">—</div>
+      </div>
+      <div class="kpi-tile terracotta">
+        <div class="k-lbl">Đơn giá chào trung vị</div>
+        <div id="kpiPrice" class="k-val">—</div>
+        <div id="kpiPriceSub" class="k-sub">—</div>
+      </div>
+      <div class="kpi-tile emerald">
+        <div class="k-lbl">Đơn giá ước tính Hybrid</div>
+        <div id="kpiPred" class="k-val">—</div>
+        <div id="kpiPredSub" class="k-sub">—</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="k-lbl">Thời gian về CBD Q.1</div>
+        <div id="kpiCbd" class="k-val">—</div>
+        <div id="kpiCbdSub" class="k-sub">—</div>
+      </div>
+      <div class="kpi-tile emerald">
+        <div class="k-lbl">Gần Công viên ≤ 400 m</div>
+        <div id="kpiPark" class="k-val">—</div>
+        <div id="kpiParkSub" class="k-sub">—</div>
+      </div>
+    </div>
+
+    <!-- PAGE 1: MAP & MARKET -->
+    <section id="p1" class="dash-page active">
+      <div class="panel-grid-map">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Bản đồ tương tác 7.114 BĐS sạch &amp; 2.861 Tiện ích OSM (6 nhóm chuẩn Wald)</h2>
+            <span class="hint">Bấm từng chấm để xem định giá &amp; bật/tắt lớp tiện ích</span>
+          </div>
+          <div id="amenityToggles" class="amenity-toggles"></div>
+          <div id="hcmcMap"></div>
+          <div class="map-legend">
+            <strong>Màu giá nhà:</strong>
+            <span><i class="am-dot" style="background:#16a34a;"></i> &lt; 110 tr/m²</span>
+            <span><i class="am-dot" style="background:#0284c7;"></i> 110–200 tr/m²</span>
+            <span><i class="am-dot" style="background:#ea580c;"></i> 200–350 tr/m²</span>
+            <span><i class="am-dot" style="background:#b91c1c;"></i> &gt; 350 tr/m²</span>
+            <span><i class="am-dot" style="background:#072c50;"></i> CBD Q.1</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Đơn giá trung vị: Mặt tiền vs Nhà hẻm (Top Quận)</h2>
+              <span class="hint">Cập nhật theo bộ lọc</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="p1DistrictBar"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Phân bố khung đơn giá (triệu/m²)</h2>
+              <span class="hint">Số lượng căn theo khoảng giá</span>
+            </div>
+            <div class="chart-box short">
+              <canvas id="p1PriceHist"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: NETWORK & AMENITIES -->
+    <section id="p2" class="dash-page">
+      <div class="panel-grid-2" style="margin-bottom:1rem;">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Đơn giá theo Thời gian xe máy về CBD Quận 1</h2>
+            <span class="hint">Tách Mặt tiền vs Nhà hẻm (đồ thị 305.873 ways)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="p2CbdScatter"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Mật độ tiếp cận 6 nhóm tiện ích (trong bộ lọc hiện tại)</h2>
+            <span class="hint">Đúng thước đo Hybrid HCMC</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="p2AmenBar"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Hệ số đường vòng (Circuity = d_xe máy / d_chim bay) về CBD Q.1 — Top 14 Quận</h2>
+          <span class="hint">Phản ánh chia cắt sông/kênh &amp; đường 1 chiều lõi Q.1</span>
+        </div>
+        <div class="chart-box short">
+          <canvas id="p2CircuityBar"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SIMPSON, NONLINEAR & INTERACTION -->
+    <section id="p3" class="dash-page">
+      <div class="panel-grid-2" style="margin-bottom:1rem;">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Tác động ròng 6 nhóm chuẩn Wald (M_Hybrid_HCMC_Main)</h2>
+            <span class="hint">R² = 0,6570 · 5/6 nhóm vững ở cả Cluster Phường</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="p3Simpson"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Đường cong khoảng cách: Chợ truyền thống vs Bán lẻ hiện đại</h2>
+            <span class="hint">Kiểm định Wald p &lt; 10⁻¹⁴ · ΔAIC = −81,2</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="p3Nonlinear"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>So sánh tác động theo phân khúc: Nhà mặt tiền (3.191) vs Nhà hẻm (3.923)</h2>
+          <span class="hint">Kiểm định tương tác chính thức — khác biệt vững nhất là Khoảng cách CBD Q.1 (p_cl = 0,0004)</span>
+        </div>
+        <div class="chart-box short">
+          <canvas id="p3Interaction"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: VALUATION SCREENER -->
+    <section id="p4" class="dash-page">
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="panel-head">
+          <h2>Đối chiếu Giá chào thực tế vs Giá ước tính Hybrid (Thang log)</h2>
+          <span class="hint">Điểm dưới đường đứt 1:1 = đang chào thấp hơn ước tính mô hình</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="p4ValScatter"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Bảng tra cứu &amp; sàng lọc 7.114 căn nhà đất sạch</h2>
+          <span class="hint">Bấm tiêu đề cột để sắp xếp · Bấm "Bản đồ" để định vị ngay</span>
+        </div>
+        <div class="screener-tools">
+          <input id="screenerSearch" class="search-input" type="search" placeholder="Tìm theo tên đường, phường, quận hoặc mã BĐS (VD: Phan Xích Long, NMT_...)..." />
+        </div>
+        <div class="table-wrap">
+          <table class="bi-table">
+            <thead>
+              <tr>
+                <th data-col="0">Mã BĐS</th>
+                <th data-col="1">Địa chỉ</th>
+                <th data-col="3">Loại</th>
+                <th class="num" data-col="6">DT (m²)</th>
+                <th class="num" data-col="7">Giá chào</th>
+                <th class="num" data-col="8">Ước tính</th>
+                <th class="num" data-col="9">% Chênh lệch ↕</th>
+                <th class="num" data-col="11">Về Q.1</th>
+                <th class="num" data-col="14">CV ≤400m</th>
+                <th>Vị trí</th>
+              </tr>
+            </thead>
+            <tbody id="screenerBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="pagerInfo">—</span>
+          <div style="display:flex;gap:0.4rem;">
+            <button id="prevPage">← Trước</button>
+            <button id="nextPage">Sau →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="assets/data/site_data.js"></script>
+  <script src="assets/data/dashboard_data.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>
