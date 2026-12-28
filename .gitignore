@@ -37,3 +37,13 @@
 !/reports/**/*.svg
 !/reports/**/*.csv
 /reports/**/.*
+
+# Trang trình bày GitHub Pages (/docs)
+!/docs/
+!/docs/.nojekyll
+!/docs/**/
+!/docs/**/*.html
+!/docs/**/*.css
+!/docs/**/*.js
+!/docs/**/*.png
+!/docs/**/*.svg

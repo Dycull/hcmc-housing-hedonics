@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Định giá Hedonic Nhà đất TP.HCM — Chiến lược Hybrid Network Routing</title>
+  <meta name="description" content="Nghiên cứu thực nghiệm định giá bất động sản TP.HCM trên 10.661 tin rao (7.114 căn sạch) & 305.873 đường/hẻm OSM theo chiến lược Hybrid Network Routing chuẩn Wald & khí hậu nhiệt đới." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        HCMC Housing Hedonics · V2
+      </a>
+      <div class="nav-links">
+        <a href="#thi-truong">1. Thị trường</a>
+        <a href="#du-lieu">2. Dữ liệu &amp; Hẻm</a>
+        <a href="#simpson">3. Nghịch lý Simpson</a>
+        <a href="#phi-tuyen">4. Đường cong &amp; Tương tác</a>
+        <a href="#uoc-tinh">5. Mô phỏng Giá</a>
+        <a href="#powerbi">6. Power BI</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Nghiên cứu Kinh tế lượng Đô thị · TP.HCM · M_Hybrid_HCMC_Main</div>
+      <h1>Tiện ích đô thị &amp; Hạ tầng đường hẻm thực tế định giá nhà đất TP.HCM như thế nào?</h1>
+      <p class="hero-sub">
+        Phân tích thực nghiệm từ <strong>10.661 tin rao</strong> (<strong>7.114 căn nhà đất sạch</strong> đủ 22/22 địa bàn)
+        kết hợp <strong>2.861 tiện ích OSM</strong> và mạng lưới đầy đủ <strong>305.873 đường &amp; hẻm</strong>
+        (có đường 1 chiều, dải phân cách cứng, cấm rẽ và ngưỡng đi bộ khí hậu nhiệt đới TP.HCM).
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-white" href="#uoc-tinh">Thử Mô phỏng Định giá ngay</a>
+        <a class="btn btn-ghost" href="#simpson">Xem phát hiện cốt lõi</a>
+        <a class="btn btn-ghost" href="#powerbi">Tài liệu Power BI V2</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Tập lõi sạch V2</div>
+          <div class="kpi-value">7.114 căn</div>
+          <div class="kpi-note">Giữ 97,5% lõi · Đủ 22/22 quận · MT P90 = 50 m</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mạng đường &amp; hẻm OSM</div>
+          <div class="kpi-value">305.873 ways</div>
+          <div class="kpi-note">Gồm 248.801 hẻm không tên · Hẻm bắt sát 6,8 m</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Độ phù hợp mô hình</div>
+          <div class="kpi-value">R² = 65,70%</div>
+          <div class="kpi-note">65,89% với Y tế 3 vành đai · ΔAIC = −70,1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Phát hiện Wald (p &lt; 10⁻¹⁴)</div>
+          <div class="kpi-value">−10,2% vs +0,4%</div>
+          <div class="kpi-note">Chợ truyền thống kéo giảm, Siêu thị/TTTM không giảm</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- MỤC 1: BỨC TRANH THỊ TRƯỜNG -->
+    <section id="thi-truong" class="section">
+      <div class="section-header">
+        <span class="section-kicker">Mục 1 · Bức tranh thị trường 22 Quận/Huyện</span>
+        <h2>Chênh lệch mặt bằng giá và kết nối hạ tầng về CBD Quận 1</h2>
+        <p>
+          Đơn giá nhà đất TP.HCM biến thiên mạnh theo khoảng cách và tốc độ hành trình về Chợ Bến Thành (CBD Quận 1).
+          Chọn chỉ tiêu bên dưới để so sánh tương tác toàn bộ 22 địa bàn trên tập lõi sạch <strong>7.114 căn</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <div class="tab-group" id="districtTabs">
+            <button class="tab-btn active" data-val="gia_trung_vi_thuc_te_tr_m2">Đơn giá thực tế (tr/m²)</button>
+            <button class="tab-btn" data-val="cbd_thoi_gian_trung_vi_phut">Thời gian về Q.1 (phút)</button>
+            <button class="tab-btn" data-val="cbd_toc_do_trung_vi_kmh">Tốc độ tuyến (km/h)</button>
+            <button class="tab-btn" data-val="pct_nha_co_cong_vien_400m">% nhà gần Công viên ≤ 400m</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="districtChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem;">
+        <h3 style="font-size: 1rem; margin-bottom: 0.85rem;">Bảng tổng hợp 22 Quận/Huyện (từ Bảng 23 · đồng bộ Power BI V2)</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Quận / Huyện</th>
+                <th class="num">Số căn V2</th>
+                <th class="num">Giá thực tế (tr/m²)</th>
+                <th class="num">Giá ước tính</th>
+                <th class="num">Mặt tiền</th>
+                <th class="num">Nhà hẻm</th>
+                <th class="num">TG về Q.1</th>
+                <th class="num">Tốc độ tuyến</th>
+                <th class="num">CV ≤ 400m</th>
+              </tr>
+            </thead>
+            <tbody id="districtTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC 2: LÀM SẠCH KHÔNG GIAN & MẠNG HẺM 305.873 WAYS -->
+    <section id="du-lieu" class="section">
+      <div class="section-header">
+        <span class="section-kicker">Mục 2 · Kỹ thuật Dữ liệu Không gian &amp; Định tuyến Vòng 2</span>
+        <h2>Làm sạch tọa độ 3 tầng &amp; Nạp đầy đủ 248.801 nhánh hẻm không tên</h2>
+        <p>
+          Thay vì lọc cứng theo số nhà OSM (làm mất 78,6% mẫu và xóa sổ vùng ven), nghiên cứu áp dụng
+          <strong>Kiểm toán Bất đối xứng Tầng 1</strong> (siết Mặt tiền ≤ 50 m, khử 57 ghim tâm đường giả, khử 51 mâu thuẫn OSM cùng Phường),
+          kết hợp <strong>Chiếu cạnh liên tục (Edge Projection)</strong> và <strong>Giải làn đại lộ có con lươn</strong> trên bản đồ Geofabrik <code>vietnam-250101.osm.pbf</code>.
+        </p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 1.25rem;">
+        <div class="finding-card primary">
+          <h3>Bảo toàn 22/22 Quận</h3>
+          <div class="finding-stat">97,52%</div>
+          <p>Giữ 7.114 / 7.295 căn; quận giữ thấp nhất vẫn đạt 96,2% — không thiên lệch chọn mẫu.</p>
+        </div>
+        <div class="finding-card emerald">
+          <h3>Bắt điểm Nhà hẻm</h3>
+          <div class="finding-stat">6,84 m</div>
+          <p>Trung vị khoảng cách chiếu từ ghim nhà hẻm lên đúng nhánh hẻm trước cửa (P90 = 15,0 m).</p>
+        </div>
+        <div class="finding-card terracotta">
+          <h3>Giải làn Con lươn</h3>
+          <div class="finding-stat">580 / 323</div>
+          <p>Phát hiện 580 mặt tiền đại lộ đôi; giải làn trực tiếp bằng quy luật Chẵn/Lẻ OSM 323 căn.</p>
+        </div>
+        <div class="finding-card primary">
+          <h3>Giảm bất đối xứng 1 chiều</h3>
+          <div class="finding-stat">−37,3%</div>
+          <p>Chênh lệch đi–về CBD giảm từ 242,9 m xuống 152,2 m; hệ số đường vòng giảm về 1,207×.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/16_final_hybrid_methodology_and_data_funnel.png" alt="Phễu lọc dữ liệu và kiến trúc Hybrid 6 nhóm chuẩn Wald" />
+          <div class="figure-caption">
+            <span><strong>Hình 16:</strong> Phễu lọc không gian (10.661 → 7.114) và kiến trúc 6 nhóm chuẩn Wald &amp; khí hậu TP.HCM.</span>
+            <span class="mono">Bấm vào ảnh để phóng to</span>
+          </div>
+        </div>
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/14_v2_coordinate_cleaning_and_alley_impact.png" alt="Hiệu quả làm sạch tọa độ và nạp đầy đủ 305.873 đường hẻm" />
+          <div class="figure-caption">
+            <span><strong>Hình 14:</strong> Giảm sai số mặt tiền (P90 = 50 m), bắt điểm chiếu cạnh và mật độ tiếp cận thực tế.</span>
+            <span class="mono">Bấm vào ảnh để phóng to</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC 3: NGHỊCH LÝ SIMPSON & MÔ HÌNH HYBRID HCMC -->
+    <section id="simpson" class="section">
+      <div class="section-header">
+        <span class="section-kicker">Mục 3 · Phát hiện Kinh tế lượng Cốt lõi</span>
+        <h2>Nghịch lý Simpson &amp; Giải oan cho Siêu thị / TTTM</h2>
+        <p>
+          Nếu chỉ nhìn tương quan thô, cả 6 nhóm tiện ích đều có vẻ đẩy giá nhà vì tập trung ở các quận lõi đắt đỏ.
+          Khi kiểm soát đầy đủ <strong>Quận, Loại hình, Diện tích, Kết cấu và Kết nối CBD</strong> trên 6 nhóm chuẩn hóa theo kiểm định Wald,
+          bản chất thực sự lộ rõ — đặc biệt khi tách đôi <strong>Chợ truyền thống</strong> khỏi <strong>Siêu thị &amp; TTTM</strong>.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 1.25rem;">
+        <div class="finding-card emerald">
+          <h3>Công viên (Đi bộ ≤ 400 m)</h3>
+          <div class="finding-stat">+9,62%</div>
+          <p>Hiệu ứng dương mạnh nhất (p_cluster = 0,0002), phản ánh đúng ngưỡng đi bộ nhiệt đới TP.HCM.</p>
+        </div>
+        <div class="finding-card emerald">
+          <h3>Giáo dục (5 phút xe máy)</h3>
+          <div class="finding-stat">+6,04%</div>
+          <p>Đã gộp trường học + dạy nghề (1.567 điểm; p_cluster = 0,0041), khớp thói quen đưa đón bằng xe máy.</p>
+        </div>
+        <div class="finding-card crimson">
+          <h3>Chợ truyền thống vs Siêu thị/TTTM</h3>
+          <div class="finding-stat">−10,20% vs +0,39%</div>
+          <p>Kiểm định Wald bác bỏ gộp chung ở mức p &lt; 10⁻¹⁴, tiết kiệm ngay −81,2 điểm AIC.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <h3 style="font-size: 1rem;">So sánh tương tác: Ảo giác dữ liệu thô vs Tác động ròng Hybrid HCMC</h3>
+          <div class="tab-group" id="simpsonTabs">
+            <button class="tab-btn active" data-val="hybrid">Tác động ròng thực sự (Hybrid HCMC)</button>
+            <button class="tab-btn" data-val="raw">Ảo giác dữ liệu thô (Spearman)</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="simpsonChart"></canvas>
+        </div>
+        <div class="callout">
+          <strong>Vì sao đẳng thời 5 phút xe máy có nhiều tiện ích hơn chim bay 1.000 m?</strong>
+          Với vận tốc xe máy đô thị 20–32 km/h, trong 5 phút xe đi được ~1,6–2,3 km đường bộ (tương đương bán kính chim bay ~1,2–1,5 km,
+          diện tích quét rộng gấp ~1,5× vòng tròn 1 km). Ngược lại, 1.000 m chạy xe máy chỉ bằng ~650–700 m chim bay do đường vòng &amp; đường 1 chiều.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/17_final_simpsons_paradox_hybrid_v2.png" alt="Nghịch lý Simpson 6 nhóm chuẩn Wald" />
+          <div class="figure-caption">
+            <span><strong>Hình 17:</strong> Đối chiếu trực diện Spearman thô và tác động ròng Hybrid HCMC (5/6 nhóm vững ở cả Cluster Phường).</span>
+          </div>
+        </div>
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/15_v2_hybrid_hedonic_results.png" alt="Đối chứng 10 mô hình Hedonic Vòng 2" />
+          <div class="figure-caption">
+            <span><strong>Hình 15:</strong> Forest plot 6 nhóm chuẩn Wald &amp; đối chứng 5-Fold CV + ΔAIC của 10 mô hình.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem;">
+        <h3 style="font-size: 1rem; margin-bottom: 0.85rem;">Bảng 20 · Đối chứng 10 mô hình Hedonic (n = 7.114 · 5-Fold CV &amp; Paired Bootstrap 1.000 lần)</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th class="num">R²</th>
+                <th class="num">Adj R²</th>
+                <th class="num">AIC</th>
+                <th class="num">ΔAIC vs Hav</th>
+                <th class="num">CV5 R²</th>
+                <th class="num">CV RMSE</th>
+                <th class="num">Boot 95% ΔRMSE (×10⁻³)</th>
+              </tr>
+            </thead>
+            <tbody id="modelsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC 4: ĐƯỜNG CONG PHI TUYẾN & KIỂM ĐỊNH TƯƠNG TÁC -->
+    <section id="phi-tuyen" class="section">
+      <div class="section-header">
+        <span class="section-kicker">Mục 4 · Đường cong Phi tuyến &amp; Kiểm định Tương tác Mặt tiền / Hẻm</span>
+        <h2>Khoảng cách không giảm tuyến tính — và sự thật về Nhà mặt tiền vs Nhà hẻm</h2>
+        <p>
+          Kiểm định theo từng vành đai khoảng cách chứng minh tác động tiện ích mang hình dạng phi tuyến rõ rệt.
+          Đồng thời, kiểm định tương tác chính thức <code>is_frontage × X</code> loại bỏ hoàn toàn suy diễn cảm tính về động cơ mua bán.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <h3 style="font-size: 1rem;">Khám phá đường cong phi tuyến theo từng cột mốc khoảng cách</h3>
+          <div class="tab-group" id="nonlinearTabs">
+            <button class="tab-btn active" data-val="market_compare">Chợ truyền thống vs Siêu thị</button>
+            <button class="tab-btn" data-val="park">Công viên (đứt gãy 400 m)</button>
+            <button class="tab-btn" data-val="education">Giáo dục (bậc thang)</button>
+            <button class="tab-btn" data-val="healthcare">Y tế (3 vành đai đồng tâm)</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="nonlinearChart"></canvas>
+        </div>
+        <div id="nonlinearNote" class="callout"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/20_final_nonlinear_distance_curves.png" alt="4 đường cong phi tuyến theo khoảng cách" />
+          <div class="figure-caption">
+            <span><strong>Hình 20:</strong> Tổng hợp 4 hình thái đường cong khoảng cách trên tập lõi 7.114 căn.</span>
+          </div>
+        </div>
+        <div class="figure-frame">
+          <img class="zoomable" src="assets/figures/18_final_frontage_vs_alley_hybrid_v2.png" alt="Kiểm định tương tác chính thức Mặt tiền vs Hẻm" />
+          <div class="figure-caption">
+            <span><strong>Hình 18:</strong> Kiểm định tương tác chính thức — chỉ Khoảng cách CBD Q.1 khác biệt vững ở cấp Cluster Phường (p_cl = 0,0004).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC 5: CÔNG CỤ MÔ PHỎNG ĐỊNH GIÁ TRỰC TIẾP -->
+    <section id="uoc-tinh" class="section">
+      <div class="section-header">
+        <span class="section-kicker">Mục 5 · Mô phỏng Định giá Trực tiếp (Chạy trên trình duyệt)</span>
+        <h2>Ước tính đơn giá nhà đất TP.HCM theo phương trình M_Hybrid_HCMC_Main</h2>
+        <p>
+          Chọn Quận/Huyện (tự nạp thông số trung vị đặc trưng của quận đó) rồi điều chỉnh khoảng cách/tốc độ về CBD Q.1 và
+          6 nhóm tiện ích để xem ngay đơn giá ước tính theo đúng hệ số hồi quy + hiệu chỉnh Duan's smearing (<code>1,1401</code>).
+        </p>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="controls-bar" style="margin-bottom: 1rem;">
+            <strong style="font-size: 0.95rem;">Thông số căn nhà &amp; môi trường xung quanh</strong>
+            <button id="simResetBtn" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">Đặt lại trung vị Quận</button>
+          </div>
+          <div class="sim-form-grid">
+            <div class="field">
+              <label for="simDistrict">Quận / Huyện</label>
+              <select id="simDistrict"></select>
+            </div>
+            <div class="field">
+              <label for="simType">Loại hình</label>
+              <select id="simType">
+                <option value="alley">Nhà hẻm</option>
+                <option value="frontage">Nhà mặt tiền</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="simArea">Diện tích đất (m²)</label>
+              <input id="simArea" type="number" min="15" max="1000" step="5" value="80" />
+            </div>
+            <div class="field">
+              <label for="simFloors">Số tầng / Số phòng ngủ</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <input id="simFloors" type="number" min="1" max="12" value="3" title="Số tầng" />
+                <input id="simBeds" type="number" min="0" max="30" value="4" title="Số phòng ngủ" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="simCbdKm">Đường xe máy về CBD Q.1 <span id="valCbdKm" class="val-tag"></span></label>
+              <input id="simCbdKm" type="range" min="0.5" max="25" step="0.5" value="5.5" />
+            </div>
+            <div class="field">
+              <label for="simCbdSpeed">Tốc độ về CBD Q.1 <span id="valCbdSpeed" class="val-tag"></span></label>
+              <input id="simCbdSpeed" type="range" min="14" max="34" step="0.5" value="21" />
+            </div>
+            <div class="field">
+              <label for="simPark">Công viên (đi bộ ≤ 400 m) <span id="valPark" class="val-tag"></span></label>
+              <input id="simPark" type="range" min="0" max="4" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="simEdu">Giáo dục (5 phút xe máy) <span id="valEdu" class="val-tag"></span></label>
+              <input id="simEdu" type="range" min="0" max="60" step="1" value="20" />
+            </div>
+            <div class="field">
+              <label for="simCho">Chợ truyền thống (xe máy 1 km) <span id="valCho" class="val-tag"></span></label>
+              <input id="simCho" type="range" min="0" max="10" step="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="simRetail">Bán lẻ hiện đại ST/TTTM (1 km) <span id="valRetail" class="val-tag"></span></label>
+              <input id="simRetail" type="range" min="0" max="25" step="1" value="4" />
+            </div>
+            <div class="field">
+              <label for="simHc">Y tế — BV &amp; TYT (chim bay 1 km) <span id="valHc" class="val-tag"></span></label>
+              <input id="simHc" type="range" min="0" max="15" step="1" value="2" />
+            </div>
+            <div class="field">
+              <label for="simCult">Văn hóa – Du lịch (xe máy 1 km) <span id="valCult" class="val-tag"></span></label>
+              <input id="simCult" type="range" min="0" max="10" step="1" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-result-box">
+          <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8;">Đơn giá ước tính (Hybrid HCMC)</div>
+          <div id="simPriceM2" class="sim-price-main">—</div>
+          <div id="simTotalPrice" class="sim-total-price">—</div>
+          <div style="font-size: 0.82rem; font-weight: 700; opacity: 0.9; margin-bottom: 0.3rem;">Đóng góp biên của các nhóm tiện ích (so với mức 0):</div>
+          <div id="simBreakdown" class="sim-breakdown"></div>
+          <div class="sim-note">
+            *Ước tính mang tính tham khảo nghiên cứu dựa trên giá chào bán MOSO (R² = 65,70%, CV5 R² = 65,23%, Duan smearing = 1,1401).
+            Giá giao dịch thực tế còn phụ thuộc độ rộng hẻm, pháp lý, hiện trạng nội thất và thương lượng.
+          </div>
+        </div>
+      </div>
+
+      <div class="figure-frame">
+        <img class="zoomable" src="assets/figures/19_final_model_performance_and_valuation_map.png" alt="Hiệu năng dự báo và bản đồ định giá nội thành TP.HCM" />
+        <div class="figure-caption">
+          <span><strong>Hình 19:</strong> Đối chiếu Giá chào thực tế vs Giá ước tính và Bản đồ mặt bằng định giá khu vực nội thành (7.044 căn).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC 6: POWER BI V2 & GIỚI HẠN MINH BẠCH -->
+    <section id="powerbi" class="section" style="border-bottom: none;">
+      <div class="section-header">
+        <span class="section-kicker">Mục 6 · Tích hợp Power BI V2 &amp; Giới hạn Minh bạch</span>
+        <h2>Kiến trúc 4 Trang Dashboard Power BI V2 &amp; Lưu ý Phương pháp luận</h2>
+        <p>
+          Toàn bộ dữ liệu phẳng đã xuất sẵn theo mô hình 5 bảng tối ưu (không nhân bản đơn giá), kèm bộ công thức DAX chuẩn
+          trong tài liệu <code>reports/POWER_BI_V2_SETUP_GUIDE.md</code>.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge badge-pos" style="margin-bottom: 0.5rem;">Trang 1</span>
+          <h3 style="font-size: 0.96rem; margin-bottom: 0.4rem;">Thị trường &amp; Kết nối CBD</h3>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);">4 thẻ KPI lõi, bản đồ tọa độ sạch <code>vi_do_clean</code>/<code>kinh_do_clean</code>, bảng xếp hạng 22 Quận theo giá &amp; tốc độ về Q.1.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-pos" style="margin-bottom: 0.5rem;">Trang 2</span>
+          <h3 style="font-size: 0.96rem; margin-bottom: 0.4rem;">Chất lượng Không gian &amp; Hẻm</h3>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);">Phễu lọc 10.661 → 7.114, tỷ lệ giữ mẫu ≥ 96,2%/quận, độ vòng vèo ven sông/kênh vs nội thành và con lươn.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-pos" style="margin-bottom: 0.5rem;">Trang 3</span>
+          <h3 style="font-size: 0.96rem; margin-bottom: 0.4rem;">Nghịch lý Simpson &amp; Phi tuyến</h3>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);">Thô vs Hybrid 6 nhóm chuẩn Wald, đường cong khoảng cách (Chợ vs Siêu thị, đứt gãy Công viên 400 m) &amp; Mặt tiền/Hẻm.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-pos" style="margin-bottom: 0.5rem;">Trang 4</span>
+          <h3 style="font-size: 0.96rem; margin-bottom: 0.4rem;">Tra cứu Định giá 7.114 căn</h3>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);">Scatter Giá thực tế vs Giá ước tính và bảng lọc chi tiết từng căn theo <code>% chênh lệch giá chào</code> để tìm tài sản hợp lý.</p>
+        </div>
+      </div>
+
+      <div class="callout warn" style="margin-top: 1.35rem;">
+        <strong>Giới hạn minh bạch của nghiên cứu:</strong>
+        (1) Dữ liệu phản ánh <strong>giá chào bán niêm yết (asking price)</strong> trên MOSO chứ chưa phải giá công chứng giao dịch thực tế;
+        (2) Thiếu các biến vi mô chưa có trong bảng gốc như <em>độ rộng mặt hẻm (m)</em>, <em>tình trạng pháp lý (sổ hồng)</em>, <em>hướng nhà</em> và <em>chất lượng nội thất</em>;
+        (3) Độ phủ OSM ở 5 huyện ngoại thành thấp hơn 17 quận nội thành (đã kiểm tra độ nhạy trên tập chặt <code>Urban17 Strict V2</code>, n = 6.806, ΔAIC = −43,4).
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="color: #ffffff;">HCMC Housing Hedonics · Dự án Phân tích Dữ liệu Bất động sản TP.HCM</strong><br />
+        <span>Mô hình chính thức: <code>M_Hybrid_HCMC_Main</code> (n = 7.114) · Nguồn bản đồ: © OpenStreetMap contributors (Geofabrik 2025-01-01 &amp; Attic 2024-12-01).</span>
+      </div>
+      <div>
+        <span>Báo cáo chi tiết: <code>reports/FINAL_REPORT_HYBRID_HEDONIC_HCMC.md</code></span><br />
+        <span>Hướng dẫn Power BI V2: <code>reports/POWER_BI_V2_SETUP_GUIDE.md</code></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Phóng to biểu đồ">
+    <img id="lightboxImg" src="" alt="Biểu đồ phóng to" />
+  </div>
+
+  <script src="assets/data/site_data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
