@@ -11,14 +11,25 @@
       ? "—"
       : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
+  // Đồng bộ thẩm mỹ Chart.js với Dashboard Bond CRM
+  if (window.Chart) {
+    window.Chart.defaults.font.family = '"Be Vietnam Pro", "Plus Jakarta Sans", sans-serif';
+    window.Chart.defaults.color = "#6f757e";
+    window.Chart.defaults.plugins.tooltip.backgroundColor = "#111315";
+    window.Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+    window.Chart.defaults.plugins.tooltip.bodyColor = "#e5e7eb";
+    window.Chart.defaults.plugins.tooltip.padding = 10;
+    window.Chart.defaults.plugins.tooltip.cornerRadius = 10;
+  }
+
   // -------------------------------------------------------
   // 1. District Market Explorer (Chart.js + Sortable Table)
   // -------------------------------------------------------
   const districtMetrics = {
-    gia_trung_vi_thuc_te_tr_m2: { label: "Đơn giá thực tế trung vị (triệu/m²)", color: "#0b4f8a", dec: 1 },
-    cbd_thoi_gian_trung_vi_phut: { label: "Thời gian xe máy về CBD Q.1 (phút)", color: "#c2410c", dec: 1 },
-    cbd_toc_do_trung_vi_kmh: { label: "Tốc độ tuyến trung bình về CBD Q.1 (km/h)", color: "#0f766e", dec: 1 },
-    pct_nha_co_cong_vien_400m: { label: "% căn có Công viên trong ≤ 400 m đi bộ", color: "#15803d", dec: 1 },
+    gia_trung_vi_thuc_te_tr_m2: { label: "Đơn giá thực tế trung vị (triệu/m²)", color: "#16181b", topColor: "#a3e635", dec: 1 },
+    cbd_thoi_gian_trung_vi_phut: { label: "Thời gian xe máy về CBD Q.1 (phút)", color: "#e0562b", topColor: "#16181b", dec: 1 },
+    cbd_toc_do_trung_vi_kmh: { label: "Tốc độ tuyến trung bình về CBD Q.1 (km/h)", color: "#0f766e", topColor: "#a3e635", dec: 1 },
+    pct_nha_co_cong_vien_400m: { label: "% căn có Công viên trong ≤ 400 m đi bộ", color: "#16a34a", topColor: "#a3e635", dec: 1 },
   };
 
   function renderDistrictSection(metricKey = "gia_trung_vi_thuc_te_tr_m2") {
@@ -35,8 +46,8 @@
           {
             label: meta.label,
             data: sorted.map((r) => r[metricKey]),
-            backgroundColor: meta.color,
-            borderRadius: 5,
+            backgroundColor: sorted.map((_, idx) => (idx === 0 ? meta.topColor : meta.color)),
+            borderRadius: 6,
           },
         ],
       },
@@ -53,8 +64,8 @@
           },
         },
         scales: {
-          x: { grid: { color: "#f1f5f9" }, title: { display: true, text: meta.label, font: { weight: "bold" } } },
-          y: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          x: { grid: { color: "rgba(17,19,21,0.06)" }, title: { display: true, text: meta.label, font: { weight: "600" } } },
+          y: { grid: { display: false }, ticks: { autoSkip: false, color: "#111315", font: { size: 11, weight: "600" } } },
         },
       },
     });
@@ -95,13 +106,13 @@
             {
               label: "Tương quan Spearman thô toàn TP.HCM (bị nhiễu Quận)",
               data: ordered.map((r) => r.spearman_tho),
-              backgroundColor: "#94a3b8",
+              backgroundColor: "#c5cacf",
               borderRadius: 6,
             },
             {
               label: "Sau khi loại trung bình Quận × Loại hình",
               data: ordered.map((r) => r.spearman_noi_nhom_quan_loaihinh),
-              backgroundColor: "#0b4f8a",
+              backgroundColor: "#16181b",
               borderRadius: 6,
             },
           ],
@@ -126,7 +137,7 @@
               label: "% thay đổi đơn giá khi (1 + mật độ) tăng gấp đôi",
               data: ordered.map((r) => r.hybrid_toan_loi_pct),
               backgroundColor: ordered.map((r) =>
-                r.p_hc3 >= 0.05 ? "#94a3b8" : r.hybrid_toan_loi_pct > 0 ? "#0f766e" : "#b91c1c"
+                r.p_hc3 >= 0.05 ? "#9aa0a8" : r.hybrid_toan_loi_pct > 0 ? "#0f766e" : "#dc2626"
               ),
               borderRadius: 6,
             },
@@ -136,6 +147,7 @@
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { left: 12 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -215,20 +227,26 @@
             {
               label: "Chợ truyền thống (216 điểm — xe máy)",
               data: cho.map((r) => r.pct_effect),
-              borderColor: "#b91c1c",
-              backgroundColor: "rgba(185,28,28,0.1)",
+              borderColor: "#dc2626",
+              backgroundColor: "rgba(220,38,38,0.09)",
               borderWidth: 2.8,
               pointRadius: 5,
-              tension: 0.2,
+              pointBackgroundColor: "#ffffff",
+              pointBorderColor: "#dc2626",
+              pointBorderWidth: 2.2,
+              tension: 0.25,
             },
             {
               label: "Bán lẻ hiện đại: Siêu thị & TTTM (581 điểm — xe máy)",
               data: st.map((r) => r.pct_effect),
-              borderColor: "#0b4f8a",
-              backgroundColor: "rgba(11,79,138,0.1)",
+              borderColor: "#0284c7",
+              backgroundColor: "rgba(2,132,199,0.09)",
               borderWidth: 2.8,
               pointRadius: 5,
-              tension: 0.2,
+              pointBackgroundColor: "#ffffff",
+              pointBorderColor: "#0284c7",
+              pointBorderWidth: 2.2,
+              tension: 0.25,
             },
           ],
         },
