@@ -9,12 +9,16 @@ Chạy trực tiếp:
 from __future__ import annotations
 
 import json
+import math
+import os
 import shutil
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+
+from src.analysis.utils.db import load_db_env
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PROC_DIR = PROJECT_ROOT / "src" / "analysis" / ".processed"
@@ -39,6 +43,299 @@ FIGURES_TO_COPY = [
     "19_final_model_performance_and_valuation_map.png",
     "20_final_nonlinear_distance_curves.png",
 ]
+
+
+def _rdp_simplify(coords: list[list[float]], eps: float = 0.00022) -> list[list[float]]:
+    """Đơn giản hóa đường đa giác bằng Ramer-Douglas-Peucker để nhẹ file GeoJSON mà vẫn giữ sắc nét ranh sông/quận."""
+    if len(coords) <= 6:
+        return [[round(pt[0], 5), round(pt[1], 5)] for pt in coords]
+
+    closed = coords[0][0] == coords[-1][0] and coords[0][1] == coords[-1][1]
+    pts = coords[:-1] if closed else coords
+
+    def _perp_dist(pt: list[float], a: list[float], b: list[float]) -> float:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        if dx == 0.0 and dy == 0.0:
+            return math.hypot(pt[0] - a[0], pt[1] - a[1])
+        t = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (dx * dx + dy * dy)
+        t = max(0.0, min(1.0, t))
+        return math.hypot(pt[0] - (a[0] + t * dx), pt[1] - (a[1] + t * dy))
+
+    def _recurse(arr: list[list[float]]) -> list[list[float]]:
+        if len(arr) <= 2:
+            return arr
+        a, b = arr[0], arr[-1]
+        max_d, idx = -1.0, 0
+        for i in range(1, len(arr) - 1):
+            d = _perp_dist(arr[i], a, b)
+            if d > max_d:
+                max_d, idx = d, i
+        if max_d > eps:
+            left = _recurse(arr[: idx + 1])
+            right = _recurse(arr[idx:])
+            return left[:-1] + right
+        return [a, b]
+
+    if closed and len(pts) >= 4:
+        mid = len(pts) // 2
+        h1 = _recurse(pts[: mid + 1])
+        h2 = _recurse(pts[mid:] + [pts[0]])
+        simp = h1[:-1] + h2
+    else:
+        simp = _recurse(coords)
+
+    rounded = [[round(p[0], 5), round(p[1], 5)] for p in simp]
+    if closed and rounded[0] != rounded[-1]:
+        rounded.append(rounded[0])
+    return rounded
+
+
+def build_district_geojson(dist_vocab: list[str]) -> dict:
+    """Trích xuất GeoJSON ranh giới chuẩn 22 Quận/Huyện từ `hcmc_admin_verified.json`."""
+    load_db_env()
+    snap_dir = os.environ.get("OSM_SNAPSHOT_DIR", "")
+    admin_path = Path(snap_dir) / "hcmc_admin_verified.json" if snap_dir else Path("__missing__")
+    if not admin_path.exists():
+        print("[WARN] hcmc_admin_verified.json not found; skipping district polygons.")
+        return {"type": "FeatureCollection", "features": []}
+
+    raw = json.loads(admin_path.read_text(encoding="utf-8"))
+    raw_dists = raw.get("districts", {})
+    osm_to_da = {"Thành phố Thủ Đức": "TP Thủ Đức"}
+    dist_to_i = {d: i for i, d in enumerate(dist_vocab)}
+
+    features = []
+    for osm_name, info in raw_dists.items():
+        da_name = osm_to_da.get(osm_name, osm_name)
+        if da_name not in dist_to_i:
+            continue
+        polys_out = []
+        all_lons, all_lats = [], []
+        for poly in info.get("polygons", []):
+            outer = _rdp_simplify(poly["outer"], eps=0.00022)
+            if len(outer) < 4:
+                continue
+            inners = []
+            for ir in poly.get("inners", []):
+                ir_s = _rdp_simplify(ir, eps=0.00022)
+                if len(ir_s) >= 4:
+                    inners.append(ir_s)
+            polys_out.append([outer] + inners)
+            all_lons.extend(p[0] for p in outer)
+            all_lats.extend(p[1] for p in outer)
+
+        if not polys_out:
+            continue
+        geom = (
+            {"type": "Polygon", "coordinates": polys_out[0]}
+            if len(polys_out) == 1
+            else {"type": "MultiPolygon", "coordinates": polys_out}
+        )
+        bb = info.get("bbox", [min(all_lons), min(all_lats), max(all_lons), max(all_lats)])
+        c_lon = round((bb[0] + bb[2]) / 2.0, 5)
+        c_lat = round((bb[1] + bb[3]) / 2.0, 5)
+        features.append({
+            "type": "Feature",
+            "properties": {
+                "quan_huyen": da_name,
+                "dist_i": dist_to_i[da_name],
+                "c_lon": c_lon,
+                "c_lat": c_lat,
+                "area_km2": round(float(info.get("area_km2", 0.0)), 2),
+            },
+            "geometry": geom,
+        })
+
+    features.sort(key=lambda f: f["properties"]["dist_i"])
+    print(f"[Polygons] Exported {len(features)} HCMC district boundaries.")
+    return {"type": "FeatureCollection", "features": features}
+
+
+def build_unified_6g_nonlinear(core: pd.DataFrame) -> list[dict]:
+    """Ước lượng đường cong khoảng cách đồng nhất 6 mốc cho cả 6 nhóm tiện ích (mốc so sánh: 1.200–2.000 m)."""
+    f_struct = "so_tang_imp + so_tang_miss_int + ln1p_so_pn_imp + ln1p_so_pn_imp_miss"
+    # Dùng đúng 4 biến kết cấu trong core
+    base_ctrl = (
+        "C(loai_hinh) + ln_dien_tich + ln_net_cbd_km + mc_speed_cbd_kmh "
+        "+ C(quan_huyen) + so_tang_imp + so_tang_miss_int + ln1p_so_pn_imp + so_pn_miss_int"
+    )
+    specs = [
+        ("park", "Công viên", "walk_min_dist_park_m", "ln1p_walk_park_400m"),
+        ("education", "Giáo dục", "walk_min_dist_education_m", "ln1p_iso_education_5min"),
+        ("traditional_market", "Chợ truyền thống", "net_min_dist_traditional_market_m", "ln1p_net_traditional_market_1000m"),
+        ("modern_retail", "Bán lẻ hiện đại (ST & TTTM)", "net_min_dist_modern_retail_m", "ln1p_net_modern_retail_1000m"),
+        ("healthcare", "Y tế (BV & TYT)", "hav_min_dist_healthcare_clean_m", "ln1p_hav_healthcare_1000m"),
+        ("culture_tourism", "Văn hóa – Du lịch", "net_min_dist_culture_tourism_m", "ln1p_net_culture_tourism_1000m"),
+    ]
+    all_main = [s[3] for s in specs]
+    bins = [0, 250, 500, 800, 1200, 2000, 1e9]
+    labels = ["0–250 m", "250–500 m", "500–800 m", "800–1.200 m", "1.200–2.000 m", "> 2.000 m"]
+    ref_lbl = "1.200–2.000 m"
+
+    rows = []
+    for slug, vn, col_d, mvar in specs:
+        tmp = core.copy()
+        d_val = tmp[col_d].fillna(1e9).clip(lower=1.0)
+        tmp["band"] = pd.cut(d_val, bins=bins, labels=labels, include_lowest=True)
+        vc = tmp["band"].value_counts()
+        other_rhs = " + ".join([v for v in all_main if v != mvar])
+        formula = f"ln_tien_m2 ~ {base_ctrl} + {other_rhs} + C(band, Treatment(reference='{ref_lbl}'))"
+        mh = smf.ols(formula, data=tmp).fit(cov_type="HC3")
+        mc = smf.ols(formula, data=tmp).fit(cov_type="cluster", cov_kwds={"groups": tmp["ward_cluster"]})
+        for ord_i, lbl in enumerate(labels):
+            if lbl == ref_lbl:
+                rows.append({
+                    "nhom": slug,
+                    "ten_nhom": vn,
+                    "thu_tu": ord_i,
+                    "vanh_dai": lbl,
+                    "n_obs": int(vc.get(lbl, 0)),
+                    "pct_effect": 0.0,
+                    "ci95_lo": 0.0,
+                    "ci95_hi": 0.0,
+                    "p_hc3": 1.0,
+                    "p_ward_cluster": 1.0,
+                    "is_ref": True,
+                })
+            else:
+                k = f"C(band, Treatment(reference='{ref_lbl}'))[T.{lbl}]"
+                b, se = float(mh.params[k]), float(mh.bse[k])
+                rows.append({
+                    "nhom": slug,
+                    "ten_nhom": vn,
+                    "thu_tu": ord_i,
+                    "vanh_dai": lbl,
+                    "n_obs": int(vc.get(lbl, 0)),
+                    "pct_effect": round((np.exp(b) - 1.0) * 100.0, 2),
+                    "ci95_lo": round((np.exp(b - 1.96 * se) - 1.0) * 100.0, 2),
+                    "ci95_hi": round((np.exp(b + 1.96 * se) - 1.0) * 100.0, 2),
+                    "p_hc3": round(float(mh.pvalues[k]), 5),
+                    "p_ward_cluster": round(float(mc.pvalues[k]), 5),
+                    "is_ref": False,
+                })
+    return rows
+
+
+def build_segment_fwl_matrices(core: pd.DataFrame) -> dict:
+    """Xuất ma trận thống kê đủ Frisch-Waugh-Lovell (FWL) cho Nhà mặt tiền (3.191) và Nhà hẻm (3.923)
+    để trình duyệt tính tức thì (0,02 ms) hệ số hồi quy đa biến chính xác 100% khi người dùng đổi bán kính
+    bất kỳ tiện ích nào (Chuẩn Hybrid, Đi bộ ≤ 400 m, ≤ 500 m, ≤ 1.000 m, ≤ 2.000 m).
+    """
+    amen_defs = [
+        ("park", "Công viên", {
+            "hybrid": ("ln1p_walk_park_400m", "Đi bộ ≤ 400 m (Hybrid)"),
+            "w400": ("walk_cnt_park_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("net_cnt_park_500m", "Xe máy ≤ 500 m"),
+            "r1000": ("net_cnt_park_1000m", "Xe máy ≤ 1 km"),
+            "r2000": ("net_cnt_park_2000m", "Xe máy ≤ 2 km"),
+        }),
+        ("education", "Giáo dục", {
+            "hybrid": ("ln1p_iso_education_5min", "5 phút xe máy (Hybrid)"),
+            "w400": ("walk_cnt_education_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("net_cnt_education_500m", "Xe máy ≤ 500 m"),
+            "r1000": ("net_cnt_education_1000m", "Xe máy ≤ 1 km"),
+            "r2000": ("net_cnt_education_2000m", "Xe máy ≤ 2 km"),
+        }),
+        ("traditional_market", "Chợ truyền thống", {
+            "hybrid": ("ln1p_net_traditional_market_1000m", "Xe máy ≤ 1 km (Hybrid)"),
+            "w400": ("walk_cnt_traditional_market_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("net_cnt_traditional_market_500m", "Xe máy ≤ 500 m"),
+            "r1000": ("net_cnt_traditional_market_1000m", "Xe máy ≤ 1 km"),
+            "r2000": ("net_cnt_traditional_market_2000m", "Xe máy ≤ 2 km"),
+        }),
+        ("modern_retail", "Bán lẻ hiện đại (ST/TTTM)", {
+            "hybrid": ("ln1p_net_modern_retail_1000m", "Xe máy ≤ 1 km (Hybrid)"),
+            "w400": ("walk_cnt_modern_retail_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("net_cnt_modern_retail_500m", "Xe máy ≤ 500 m"),
+            "r1000": ("net_cnt_modern_retail_1000m", "Xe máy ≤ 1 km"),
+            "r2000": ("net_cnt_modern_retail_2000m", "Xe máy ≤ 2 km"),
+        }),
+        ("healthcare", "Y tế (BV & TYT)", {
+            "hybrid": ("ln1p_hav_healthcare_1000m", "Chim bay ≤ 1 km (Hybrid)"),
+            "w400": ("walk_cnt_healthcare_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("hav_cnt_healthcare_500m_clean", "Chim bay ≤ 500 m"),
+            "r1000": ("hav_cnt_healthcare_1000m_clean", "Chim bay ≤ 1 km"),
+            "r2000": ("hav_cnt_healthcare_2000m_clean", "Chim bay ≤ 2 km"),
+        }),
+        ("culture_tourism", "Văn hóa – Du lịch", {
+            "hybrid": ("ln1p_net_culture_tourism_1000m", "Xe máy ≤ 1 km (Hybrid)"),
+            "w400": ("walk_cnt_culture_tourism_400m", "Đi bộ ≤ 400 m"),
+            "r500": ("net_cnt_culture_tourism_500m", "Xe máy ≤ 500 m"),
+            "r1000": ("net_cnt_culture_tourism_1000m", "Xe máy ≤ 1 km"),
+            "r2000": ("net_cnt_culture_tourism_2000m", "Xe máy ≤ 2 km"),
+        }),
+    ]
+
+    col_names = ["ln_net_cbd_km", "mc_speed_cbd_kmh"]
+    col_map: dict[str, dict[str, int]] = {"cbd": {"km": 0, "spd": 1}}
+    amen_meta = []
+
+    for slug, vn, radii in amen_defs:
+        col_map[slug] = {}
+        r_labels = {}
+        for r_key, (src_col, r_lbl) in radii.items():
+            idx = len(col_names)
+            col_names.append(f"{slug}__{r_key}__{src_col}")
+            col_map[slug][r_key] = idx
+            r_labels[r_key] = r_lbl
+        amen_meta.append({"key": slug, "label": vn, "radii_labels": r_labels})
+
+    def _compute_seg_fwl(sub: pd.DataFrame) -> dict:
+        sub = sub.reset_index(drop=True)
+        # Ma trận biến kiểm soát Z: Intercept + Quận dummies + ln_dien_tich + kết cấu
+        z_df = pd.get_dummies(sub["quan_huyen"], prefix="q", drop_first=True, dtype=float)
+        z_df["intercept"] = 1.0
+        z_df["ln_dien_tich"] = sub["ln_dien_tich"].to_numpy(dtype=float)
+        z_df["so_tang_imp"] = sub["so_tang_imp"].to_numpy(dtype=float)
+        z_df["so_tang_miss_int"] = sub["so_tang_miss_int"].to_numpy(dtype=float)
+        z_df["ln1p_so_pn_imp"] = sub["ln1p_so_pn_imp"].to_numpy(dtype=float)
+        z_df["so_pn_miss_int"] = sub["so_pn_miss_int"].to_numpy(dtype=float)
+        Z = z_df.to_numpy(dtype=float)
+        rank_z = int(np.linalg.matrix_rank(Z))
+
+        X_list = [
+            sub["ln_net_cbd_km"].to_numpy(dtype=float),
+            sub["mc_speed_cbd_kmh"].to_numpy(dtype=float),
+        ]
+        for slug, _vn, radii in amen_defs:
+            for _rk, (src_col, _rl) in radii.items():
+                arr = sub[src_col].to_numpy(dtype=float)
+                if not src_col.startswith("ln1p_"):
+                    arr = np.log1p(np.maximum(0.0, arr))
+                X_list.append(arr)
+        X = np.column_stack(X_list)
+        y = sub["ln_tien_m2"].to_numpy(dtype=float)
+
+        # Khử Z khỏi X và y bằng bình phương tối thiểu (QR/lstsq ổn định số học)
+        coef_zx, _, _, _ = np.linalg.lstsq(Z, X, rcond=None)
+        X_til = X - Z @ coef_zx
+        coef_zy, _, _, _ = np.linalg.lstsq(Z, y, rcond=None)
+        y_til = y - Z @ coef_zy
+
+        XtX = (X_til.T @ X_til).round(8).tolist()
+        Xty = (X_til.T @ y_til).round(8).tolist()
+        yty = round(float(y_til.T @ y_til), 8)
+        tss = round(float(np.sum((y - np.mean(y)) ** 2)), 8)
+        return {
+            "n_obs": int(len(sub)),
+            "rank_z": rank_z,
+            "XtX": XtX,
+            "Xty": Xty,
+            "yty": yty,
+            "tss": tss,
+        }
+
+    mt_fwl = _compute_seg_fwl(core[core["loai_hinh"] == "Nhà mặt tiền"])
+    hm_fwl = _compute_seg_fwl(core[core["loai_hinh"] == "Nhà hẻm"])
+    all_fwl = _compute_seg_fwl(core)
+
+    return {
+        "amenities": amen_meta,
+        "col_map": col_map,
+        "frontage": mt_fwl,
+        "alley": hm_fwl,
+        "pooled": all_fwl,
+    }
 
 
 def normalize_pbi_amenities_district() -> None:
@@ -110,9 +407,46 @@ def export_site_data() -> None:
     simp_tbl = pd.read_csv(TAB_DIR / "22_final_simpsons_paradox_hybrid_v2.csv").replace({np.nan: None})
     model_tbl = pd.read_csv(TAB_DIR / "20_v2_hybrid_model_benchmark.csv").replace({np.nan: None})
     nl_tbl = pd.read_csv(TAB_DIR / "24_final_nonlinear_distance_curves.csv").replace({np.nan: None})
+    coef_tbl = pd.read_csv(TAB_DIR / "21_v2_hybrid_coefficients_and_segments.csv").replace({np.nan: None})
+    audit_tbl = pd.read_csv(TAB_DIR / "18_coordinate_cleaning_audit.csv").replace({np.nan: None})
+    circ_tbl = pd.read_csv(TAB_DIR / "19_v2_full_alley_circuity_comparison.csv").replace({np.nan: None})
     bench_sum = json.loads(BENCH_V2_JSON.read_text(encoding="utf-8"))
     coord_audit = json.loads(COORD_AUDIT_JSON.read_text(encoding="utf-8"))
     net_meta = json.loads(NET_META_V2_JSON.read_text(encoding="utf-8"))
+
+    # Tính KTC 95% HC3 chính xác cho 3 vành đai Y tế (M_Hybrid_HCMC_3RingHC)
+    formula_3r = (
+        "ln_tien_m2 ~ is_frontage + ln_dien_tich + ln_net_cbd_km + mc_speed_cbd_kmh "
+        "+ C(quan_huyen) + so_tang_imp + so_tang_miss_int + ln1p_so_pn_imp + so_pn_miss_int "
+        "+ ln1p_iso_education_5min + ln1p_net_traditional_market_1000m + ln1p_net_modern_retail_1000m "
+        "+ ln1p_walk_park_400m + ln1p_hc_ring_0_500 + ln1p_hc_ring_500_1000 + ln1p_hc_ring_1000_2000 "
+        "+ ln1p_net_culture_tourism_1000m"
+    )
+    mod_3r = smf.ols(formula_3r, data=core).fit(cov_type="HC3")
+    hc_3ring_detail = []
+    ring_labels = [
+        ("ln1p_hc_ring_0_500", "0 – 500 m (Vành sát nhà)"),
+        ("ln1p_hc_ring_500_1000", "500 – 1.000 m (Vành cận kề)"),
+        ("ln1p_hc_ring_1000_2000", "1.000 – 2.000 m (Vành mở rộng)"),
+    ]
+    ln2 = float(np.log(2.0))
+    for rk, rlbl in ring_labels:
+        b = float(mod_3r.params[rk])
+        se = float(mod_3r.bse[rk])
+        lo = (np.exp((b - 1.96 * se) * ln2) - 1.0) * 100.0
+        hi = (np.exp((b + 1.96 * se) * ln2) - 1.0) * 100.0
+        eff = (np.exp(b * ln2) - 1.0) * 100.0
+        meta_r = bench_sum["healthcare_3ring_summary"][rk]
+        hc_3ring_detail.append({
+            "key": rk,
+            "label": rlbl,
+            "beta": round(b, 4),
+            "pct_effect": round(float(eff), 2),
+            "ci95_lo": round(float(lo), 2),
+            "ci95_hi": round(float(hi), 2),
+            "p_hc3": round(float(meta_r["p_hc3"]), 6),
+            "p_ward_cluster": round(float(meta_r["p_ward_cluster"]), 6),
+        })
 
     # Giá trị mặc định cho Simulator theo từng quận (median quận)
     dist_defaults = {}
@@ -130,6 +464,9 @@ def export_site_data() -> None:
             "hc_1k": int(round(float(g["hav_cnt_healthcare_1000m_clean"].median()))),
             "cult_1k": int(round(float(g["net_cnt_culture_tourism_1000m"].median()))),
         }
+
+    nonlinear_6g = build_unified_6g_nonlinear(core)
+    segment_fwl = build_segment_fwl_matrices(core)
 
     payload = {
         "kpis": {
@@ -158,7 +495,16 @@ def export_site_data() -> None:
         "simpson": simp_tbl.to_dict(orient="records"),
         "models": model_tbl.to_dict(orient="records"),
         "nonlinear": nl_tbl.to_dict(orient="records"),
+        "nonlinear_6g": nonlinear_6g,
+        "segment_fwl": segment_fwl,
+        "coefficients": coef_tbl.to_dict(orient="records"),
+        "coord_audit_table": audit_tbl.to_dict(orient="records"),
+        "coord_audit_meta": coord_audit,
+        "circuity_table": circ_tbl.to_dict(orient="records"),
         "hc_3ring": bench_sum["healthcare_3ring_summary"],
+        "hc_3ring_detail": hc_3ring_detail,
+        "wald_market_split": bench_sum["wald_market_split"],
+        "segment_comparison": bench_sum["segment_comparison_v2"],
         "interaction": bench_sum["interaction_frontage_vs_alley"],
         "simulator": sim_params,
         "district_defaults": dist_defaults,
@@ -189,11 +535,14 @@ def export_site_data() -> None:
     # Tuple schema `props`:
     # [0:id, 1:dia_chi_ngan, 2:dist_i, 3:is_front(0/1), 4:lat, 5:lon, 6:dt, 7:tien_m2,
     #  8:pred_m2, 9:pct_diff, 10:cbd_km, 11:cbd_min, 12:cbd_spd, 13:circuity,
-    #  14:park400(0/1), 15:edu5m, 16:cho1k, 17:st1k, 18:hc1k, 19:cult1k]
+    #  14:park400(0/1), 15:edu5m, 16:cho1k, 17:st1k, 18:hc1k, 19:cult1k,
+    #  20:tong_gia_tr, 21:so_tang, 22:so_pn, 23:walk_park_m, 24:cbd_asym_m]
     prop_rows = []
     for r in c_m.itertuples(index=False):
         # Rút gọn đuôi ", Thành phố Hồ Chí Minh" cho nhẹ file
         addr_short = str(r.dia_chi).replace(", Thành phố Hồ Chí Minh", "").replace(", TP.HCM", "").strip()
+        wp_m = int(round(float(r.walk_min_dist_park_m))) if pd.notna(r.walk_min_dist_park_m) and float(r.walk_min_dist_park_m) < 9000 else -1
+        asym_m = int(round(float(r.net_cbd_asym_m))) if pd.notna(r.net_cbd_asym_m) else 0
         prop_rows.append([
             str(r.property_id),
             addr_short,
@@ -215,6 +564,26 @@ def export_site_data() -> None:
             int(r.net_cnt_modern_retail_1000m),
             int(r.hav_cnt_healthcare_1000m_clean),
             int(r.net_cnt_culture_tourism_1000m),
+            int(round(float(r.tong_gia))),
+            int(round(float(r.so_tang_imp))),
+            int(round(float(np.expm1(r.ln1p_so_pn_imp)))),
+            wp_m,
+            asym_m,
+        ])
+
+    # Lớp kiểm toán không gian: 272 tin ghim GPS nhảy sai quận (đã bị lọc chặn ở Tầng cứng)
+    mis_df = df[df["is_pin_district_mismatch"] == True].copy()
+    mismatch_rows = []
+    for r in mis_df.itertuples(index=False):
+        addr_s = str(r.dia_chi).replace(", Thành phố Hồ Chí Minh", "").replace(", TP.HCM", "").strip()
+        mismatch_rows.append([
+            str(r.property_id),
+            addr_s,
+            str(r.quan_huyen),
+            str(r.pin_actual_district) if pd.notna(r.pin_actual_district) else "Ngoài ranh",
+            round(float(r.vi_do), 5),
+            round(float(r.kinh_do), 5),
+            round(float(r.tien_m2), 1),
         ])
 
     am_df = pd.read_csv(PBI_AMEN_V2)
@@ -232,8 +601,11 @@ def export_site_data() -> None:
             dist_to_i.get(qh_val, -1),
         ])
 
+    district_geojson = build_district_geojson(dist_vocab)
+
     dash_payload = {
         "districts": dist_vocab,
+        "district_geojson": district_geojson,
         "amenity_groups": [
             {"key": "education", "label": "Giáo dục (1.567)", "color": "#2563eb"},
             {"key": "traditional_market", "label": "Chợ truyền thống (216)", "color": "#dc2626"},
@@ -244,6 +616,7 @@ def export_site_data() -> None:
         ],
         "props": prop_rows,
         "amenities": amen_rows,
+        "gps_mismatches": mismatch_rows,
     }
     dash_out = DOCS_DATA_DIR / "dashboard_data.js"
     dash_out.write_text(
