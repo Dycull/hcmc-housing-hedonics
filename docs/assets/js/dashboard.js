@@ -2085,6 +2085,19 @@
         syncMapLayers(false);
       });
     });
+
+    // Resize map cleanly whenever the browser window crosses responsive breakpoints
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.mapEngine === "maplibre" && state.mlMap) {
+          state.mlMap.resize();
+        } else if (state.mapEngine === "leaflet" && state.lfMap) {
+          state.lfMap.invalidateSize();
+        }
+      }, 140);
+    });
   }
 
   // Boot
