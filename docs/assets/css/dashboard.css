@@ -1061,11 +1061,14 @@ select {
 
 /* Responsive fallback on narrow windows, half-screen desktop, tablets, mobile, or short viewports */
 @media (max-width: 1024px), (max-height: 660px) {
-  html,
-  body {
+  html {
     height: auto;
     overflow-x: clip;
     overflow-y: auto;
+  }
+  body {
+    height: auto;
+    overflow: visible;
   }
   .app-shell {
     height: auto;
@@ -1109,6 +1112,9 @@ select {
     grid-template-rows: auto auto;
     height: auto;
   }
+  .map-card,
+  .p1-right-stack > .bento-card,
+  .p2-top-grid > .bento-card,
   .p2-bottom-card {
     flex: none;
     height: auto;
